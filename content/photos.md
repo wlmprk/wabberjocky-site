@@ -2,8 +2,8 @@
 
 One line per photo: photo | place | caption
 
-To add a photo, paste or drag it onto a new line here (it shows up as ![[name.jpg]]),
-then add | place | caption after it. Or drop the file into the photos folder and type its name.
+To add a photo, drag the file into the photos folder (in Obsidian's file list or in Finder),
+then add a line here with its file name, like: DSC01234.jpg | lisbon | the man with the bubbles
 Leave place or caption empty to show only the date. Links work: [ratrock magazine](https://...)
 The wall orders photos by the date the camera recorded.
 

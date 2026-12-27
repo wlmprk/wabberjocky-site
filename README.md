@@ -12,12 +12,12 @@ This folder is wabberjocky.co. Edit any note in it and the live site updates by 
 
 ## how to
 - **Change words:** open the note, type, done. Keep the `label: text` shape, and write links as `[words](https://address)`.
-- **Add a photo:** paste or drag it onto a new line in content/photos.md, then add ` | place | caption` after it.
+- **Add a photo:** drag the file into the **photos** folder, then add a line in content/photos.md: `file.jpg | place | caption`.
 - **Write a piece:** right-click content/writing → New note → insert the template "website writing". It stays private until it has a title.
 - **Log a book or film:** same, in content/logbook with the template "website logbook".
 - **Open a project from any text:** link to it with its id, like `[mise en place](#mise)`.
 
 ## how publishing works
-A helper on your Mac checks this folder every minute and sends any change to GitHub, which rebuilds the site. Edits made on your phone sync to the Mac through Obsidian Sync and publish from there, so the Mac needs to be on and awake for those to go live. You can also edit straight on github.com/wlmprk/wabberjocky-site.
+The Obsidian Git plugin sends your changes to GitHub a minute after you stop typing, and GitHub rebuilds the site. It only touches this folder. It runs while Obsidian is open on your Mac, so edits made on your phone go live once they sync to the Mac and Obsidian is open there. You can also edit straight on github.com/wlmprk/wabberjocky-site.
 
 Only this folder is published. Nothing else in your vault ever leaves your Mac.
