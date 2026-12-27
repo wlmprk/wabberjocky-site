@@ -4,8 +4,9 @@ Run locally with `python3 build.py`; GitHub runs it on every push.
 """
 import html, json, os, re, shutil
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "_site")
+ENGINE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(ENGINE)
+OUT = os.path.join(ENGINE, "_site")
 C = lambda *p: os.path.join(ROOT, "content", *p)
 ME = "4H9A3813.jpg"
 
@@ -41,8 +42,11 @@ def fields(lines):
 
 def doc(path):
     """key: value lines, then optional --- and a body."""
-    raw = open(path, encoding="utf-8").read()
-    head, _, body = raw.partition("\n---")
+    raw = open(path, encoding="utf-8").read().lstrip()
+    if raw.startswith("---"):          # Obsidian properties block
+        _, head, body = (raw.split("---", 2) + ["", ""])[:3]
+    else:
+        head, _, body = raw.partition("\n---")
     meta = dict(fields(head.splitlines()))
     paras = [p.strip() for p in body.strip().split("\n\n") if p.strip()]
     return meta, paras
@@ -64,11 +68,13 @@ for block in re.split(r"^## ", open(C("projects.md"), encoding="utf-8").read(), 
 
 def folder(name):
     items = []
-    for fn in sorted(os.listdir(C(name)), reverse=True):
-        if fn.endswith(".md") and fn.lower() != "readme.md":
+    for fn in os.listdir(C(name)):
+        if fn.endswith(".md") and fn.lower() != "readme.md" and not fn.startswith("_"):
             meta, paras = doc(C(name, fn))
-            items.append({"id": re.sub(r"\W+", "-", fn[:-3]).strip("-"), "meta": meta, "paras": paras})
-    return items
+            if not meta.get("title"):
+                continue  # half-written notes stay off the site until they have a title
+            items.append({"id": re.sub(r"\W+", "-", fn[:-3]).strip("-").lower(), "meta": meta, "paras": paras})
+    return sorted(items, key=lambda i: i["meta"].get("date", ""), reverse=True)
 
 writing = folder("writing")
 logbook = folder("logbook")
@@ -76,11 +82,12 @@ logbook = folder("logbook")
 # photos: captions from photos.md, dates from the camera (EXIF) or dates.json
 caps = {}
 for ln in open(C("photos.md"), encoding="utf-8"):
+    ln = re.sub(r"!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", ln)
     parts = [p.strip() for p in ln.split("|")]
     if len(parts) >= 2 and parts[0].lower().endswith((".jpg", ".jpeg", ".png")):
         caps[parts[0]] = {"place": parts[1], "cap": parts[2] if len(parts) > 2 else ""}
 
-dates = json.load(open(os.path.join(ROOT, "dates.json")))
+dates = json.load(open(os.path.join(ENGINE, "dates.json")))
 photo_files = [f for f in os.listdir(os.path.join(ROOT, "photos")) if f.lower().endswith((".jpg", ".jpeg", ".png"))]
 
 def exif_date(path):
@@ -157,8 +164,8 @@ def views():
 <div id="detail" class="panel"></div>'''
 
 def page():
-    css = open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read()
-    js = (open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
+    css = open(os.path.join(ENGINE, "assets", "style.css"), encoding="utf-8").read()
+    js = (open(os.path.join(ENGINE, "assets", "app.js"), encoding="utf-8").read()
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False)))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)

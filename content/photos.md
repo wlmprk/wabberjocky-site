@@ -1,9 +1,11 @@
 # photos
 
-One line per photo: file | place | caption
+One line per photo: photo | place | caption
+
+To add a photo, paste or drag it onto a new line here (it shows up as ![[name.jpg]]),
+then add | place | caption after it. Or drop the file into the photos folder and type its name.
 Leave place or caption empty to show only the date. Links work: [ratrock magazine](https://...)
-To add a photo, upload it to the photos folder and add a line here. The order on the wall
-follows the date each photo was taken, and the date comes from the camera.
+The wall orders photos by the date the camera recorded.
 
 img_6091.jpg | |
 DSC02492.jpg | |

@@ -19,10 +19,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
-      - run: python build.py
+      - run: python .engine/build.py
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: .engine/_site
   deploy:
     needs: build
     runs-on: ubuntu-latest

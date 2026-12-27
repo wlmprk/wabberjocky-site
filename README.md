@@ -1,12 +1,23 @@
-# wabberjocky.co
+# start here
 
-Edit the words in the `content` folder. Every change you save goes live in about a minute.
+This folder is wabberjocky.co. Edit any note in it and the live site updates by itself, usually within two minutes.
 
-- `content/about.md`: your name, currently, background, dream, motivation, contact
-- `content/projects.md`: each project and its page
-- `content/photos.md`: a place and caption for each photo
-- `content/writing/`: one file per piece of writing
-- `content/logbook/`: one file per book, film, essay or reference
-- `photos/`: drop new photos here, then add a line for each one in `content/photos.md`
+## where things are
+- **content/about.md**: your name, currently, background, dream, motivation, contact
+- **content/projects.md**: each project and the page it opens
+- **content/photos.md**: every photo on the wall, with a place and caption
+- **content/writing/**: one note per piece of writing
+- **content/logbook/**: one note per book, film, essay or reference
+- **photos/**: the photo files themselves
 
-On your phone: open this repository in the GitHub app or on github.com, tap a file, tap the pencil, type, then Commit.
+## how to
+- **Change words:** open the note, type, done. Keep the `label: text` shape, and write links as `[words](https://address)`.
+- **Add a photo:** paste or drag it onto a new line in content/photos.md, then add ` | place | caption` after it.
+- **Write a piece:** right-click content/writing → New note → insert the template "website writing". It stays private until it has a title.
+- **Log a book or film:** same, in content/logbook with the template "website logbook".
+- **Open a project from any text:** link to it with its id, like `[mise en place](#mise)`.
+
+## how publishing works
+A helper on your Mac checks this folder every minute and sends any change to GitHub, which rebuilds the site. Edits made on your phone sync to the Mac through Obsidian Sync and publish from there, so the Mac needs to be on and awake for those to go live. You can also edit straight on github.com/wlmprk/wabberjocky-site.
+
+Only this folder is published. Nothing else in your vault ever leaves your Mac.
