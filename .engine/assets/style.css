@@ -80,3 +80,6 @@ body.photo .text>section{display:none!important}
  .view .vcap a{color:#e9e8e4}
  .view .vx{display:block;position:absolute;top:16px;right:20px;color:#e9e8e4;text-decoration:none;font-size:15px}
 }
+
+.gb .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.gbmsg{grid-column:1/3;font-size:13px}

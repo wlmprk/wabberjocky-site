@@ -128,6 +128,8 @@ for l in logbook:
                              "date": " · ".join(x for x in (m.get("type", ""), m.get("date", "")) if x),
                              "body": [inline(m["thought"])] * bool(m.get("thought")) + [inline(x) for x in l["paras"]]}
 
+NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note, say where you're from, sign your name.", "guest": True}
+
 # ---------- page ----------
 
 HIDDEN = {"elsewhere"}  # rows that stay folded behind ··· until clicked, like madqh's corners
@@ -160,7 +162,7 @@ def views():
 <div class="gap"></div>
 {rows([(k, a[k]) for k in ("currently", "background", "dream", "motivation") if a.get(k)])}
 <div class="gap"></div>
-{rows([(k, a[k]) for k in ("contact", "elsewhere", "guestbook") if a.get(k)])}
+{rows([(k, a[k]) for k in ("contact", "elsewhere") if a.get(k)] + ([("guestbook", "[sign it](#guestbook)")] if a.get("guestbook api") else ([("guestbook", a["guestbook"])] if a.get("guestbook") else [])))}
 </section>
 <section id="v-projects" class="panel top"><div class="rows">{proj}</div></section>
 <section id="v-writing" class="panel top">{lists["writing"]}</section>
@@ -171,7 +173,8 @@ def page():
     css = open(os.path.join(ENGINE, "assets", "style.css"), encoding="utf-8").read()
     js = (open(os.path.join(ENGINE, "assets", "app.js"), encoding="utf-8").read()
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
-          .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False)))
+          .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
+          .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", ""))))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "writing", "logbook"))
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'

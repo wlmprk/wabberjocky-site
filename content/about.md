@@ -15,6 +15,8 @@ motivation: to help artists make art and money
 contact: [email](mailto:email@wabberjocky.co), [book a call](mailto:email@wabberjocky.co?subject=book%20a%20call), [book a tour at telos.haus](https://telos.haus)
 elsewhere: [instagram](https://www.instagram.com/wabberjocky/), [substack](https://wabberjocky.substack.com)
 guestbook: [sign it by email](mailto:email@wabberjocky.co?subject=guestbook)
+# the guestbook form talks to this address. leave it as is.
+guestbook api: https://wabberjocky-guestbook.wabberjocky-guestbook.workers.dev
 
 # footer
 place: new york

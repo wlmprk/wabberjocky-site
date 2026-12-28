@@ -2,9 +2,7 @@ const P=__PHOTOS__, META=__META__, NOTES=__NOTES__;
 const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
-const GUEST=[["ana","brooklyn","the wall of photos is the best part. more of the pigeon man please."],
-             ["sam","lisbon","found this through are.na. the research library is a rabbit hole."],
-             ["j.","new haven","signing because the guestbook asked nicely."]];
+const GB=__GUESTBOOK__;
 let lastThumb=null;
 function cap(f){const m=META[f]||{};return m.cap||''}
 function setActive(k){document.querySelectorAll('.text [data-note]').forEach(a=>a.classList.toggle('on',a.dataset.note==k))}
@@ -39,13 +37,23 @@ function showNote(k){
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
-  if(n.guest) h+=`<div class="gb"><form><input name="n" placeholder="name"><input name="w" placeholder="from"><textarea name="t" placeholder="a note"></textarea><button>sign</button></form><div class="list">${GUEST.map(g=>`<div class="e">${g[2]}<div class="who">${g[0]}, ${g[1]}</div></div>`).join('')}</div></div>`;
+  if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><input name="from" placeholder="from" maxlength="40"><textarea name="note" placeholder="a note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
-  const form=note.querySelector('form'); if(form) form.addEventListener('submit',e=>{e.preventDefault();
-    const d=new FormData(form); if(!d.get('t')) return;
-    note.querySelector('.list').insertAdjacentHTML('afterbegin',`<div class="e fade">${d.get('t')}<div class="who">${d.get('n')||'anonymous'}, ${d.get('w')||'somewhere'}</div></div>`); form.reset();});
+  if(n.guest) loadGuestbook();
 }
+function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
+  const w=document.createElement('div');w.className='who';w.textContent=[e.name,e.from].filter(Boolean).join(', ')+' · '+(e.at||'').slice(2,10).replace(/-/g,'.');d.appendChild(w);return d}
+async function loadGuestbook(){const list=note.querySelector('.gb .list'),form=note.querySelector('.gb form'),msg=note.querySelector('.gbmsg');
+  try{const r=await fetch(GB+'/entries');const es=await r.json();list.innerHTML='';
+    if(!es.length)list.innerHTML='<p class="mute">no notes yet. be the first.</p>';es.forEach(e=>list.appendChild(entryHTML(e)))}
+  catch(_){list.innerHTML='<p class="mute">the guestbook is resting. try again soon.</p>'}
+  form.addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(form));if(!d.note||d.note.trim().length<2){msg.textContent='write a note first';return}
+    msg.textContent='signing…';
+    try{const r=await fetch(GB+'/sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const e=await r.json();
+      if(!r.ok){msg.textContent=e.error||'something went wrong';return}
+      list.querySelector('p.mute')?.remove();const el=entryHTML(e);el.classList.add('fade');list.prepend(el);form.reset();msg.textContent='thank you'}
+    catch(_){msg.textContent='something went wrong'}})}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('photo/')) showPhoto(h.slice(6));

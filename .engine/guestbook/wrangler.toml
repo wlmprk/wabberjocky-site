@@ -1,0 +1,7 @@
+name = "wabberjocky-guestbook"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "GUESTBOOK"
+id = "250fb84426ad4136a18aa58dfb6ed178"
