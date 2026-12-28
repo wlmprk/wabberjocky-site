@@ -11,7 +11,7 @@ function essay(no){
   <h1>${e.title}</h1>${e.summary?`<p class="dek">${e.summary}</p>`:''}
   <div class="body">${e.body.join('')}</div>
   <div class="end">${FORM}<p class="links">${older?`<a href="#${older}">← ${older}</a>`:''}${newer?`<a href="#${newer}">${newer} →</a>`:''}<a href="/">↼ wabberjocky.co</a></p>
-  <button class="copy" data-no="${e.no}">copy for substack</button></div></div>`;
+  ${e.link?`<a class="out" href="${e.link}" target="_blank" rel="noopener">comment on substack ↗</a>`:`<button class="copy" data-no="${e.no}">copy for substack</button>`}</div></div>`;
   reader.scrollTop=0;
   document.querySelectorAll('.list a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+no));
 }
@@ -32,3 +32,8 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key=='Escape'&&E[location.hash.slice(1)]) location.hash='essays'});
 addEventListener('hashchange',route); route(); first=false;
+
+// going back to wabberjocky.co washes to black first
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="/"]');if(!a||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();document.querySelector('.wash').classList.add('on');setTimeout(()=>location.href='/',430)});
+addEventListener('pageshow',()=>document.querySelector('.wash')?.classList.remove('on'));

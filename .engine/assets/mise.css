@@ -1,5 +1,8 @@
-:root{--bg:#f7f6f2;--ink:#151515;--mute:#8d8a83;--blue:#1d2bff;--line:color-mix(in srgb,#8d8a83 25%,transparent);--paper:#fcfbf8}
-@media (prefers-color-scheme:dark){:root{--bg:#101010;--ink:#ededea;--mute:#7d7b76;--blue:#6f7bff;--paper:#161616}}
+/* /mise is always white */
+:root{--bg:#fff;--ink:#111;--mute:#999;--blue:#1d2bff;--line:#ececec;--paper:#fff}
+html{background:#fff}
+.wash{position:fixed;inset:0;background:#0c0c0c;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:50}.wash.on{opacity:1}
+
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Areal",Arial,"Helvetica Neue",sans-serif;font-size:15px;line-height:20px;-webkit-font-smoothing:antialiased}
@@ -62,3 +65,15 @@ body[data-v=essays] #v-essays,body[data-v=notes] #v-notes,body[data-v=syllabus] 
  body.reading .reader{transform:none}
  .reader .x{display:block;position:absolute;top:18px;right:20px;color:var(--mute);text-decoration:none}
 }
+.reader .out{color:var(--ink)}
+/* essays pulled from substack keep their own markup; tame it to match */
+.ss img{max-width:100%;height:auto;display:block}.ss figure,.ss .captioned-image-container{margin:0 0 17px}
+.ss figcaption{color:var(--mute);font-size:13px;margin-top:6px}.ss a.image-link{text-decoration:none}
+.ss h1,.ss h2,.ss h3,.ss h4{font-size:17px;line-height:27px;font-weight:400;color:var(--blue);margin:34px 0 8px}
+.ss p,.ss li{font-size:17px;line-height:27px}.ss p,.ss ul,.ss ol,.ss blockquote{margin-bottom:17px}.ss ul,.ss ol{padding-left:1.2em}
+.ss blockquote{border-left:1.5px solid var(--blue);padding-left:18px;color:var(--mute)}
+.ss .button-wrapper,.ss .subscription-widget-wrap,.ss .image-link-expand,.ss svg{display:none}
+.mark{display:inline-flex;border-left:1px solid var(--ink);text-decoration:none;color:var(--ink)}
+.mark span{width:15px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-left:0;font-size:13px;line-height:1}
+.mark span.d{color:var(--blue)}.mark:hover span{color:var(--blue)}
+@media (max-width:760px){.top{flex-direction:column;gap:14px}.top nav a{margin:0 16px 0 0}}

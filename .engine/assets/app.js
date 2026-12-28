@@ -80,3 +80,8 @@ document.addEventListener('keydown',e=>{
     if(e.key=='ArrowLeft') location.hash='photo/'+P[(i-1+P.length)%P.length];}
 });
 addEventListener('hashchange',route); route();
+
+// links into /mise wash the page white before leaving, so the black site turns into the white one
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/mise"]');if(!a||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();document.querySelector('.wash').classList.add('on');setTimeout(()=>location.href=a.getAttribute('href'),430)});
+addEventListener('pageshow',()=>document.querySelector('.wash')?.classList.remove('on'));

@@ -105,10 +105,40 @@ def essays():
         if not props.get("title") or not ticked(props.get("publish", "")):
             continue  # drafts stay private until publish is ticked
         found.append({"props": props, "body": body, "date": when(props.get("date", "")) or datetime.date.today(), "fn": fn})
+    mine = {re.sub(r"\W+", "", e["props"]["title"].lower()) for e in found}
+    for post in substack_posts():  # essays already on substack join the list, unless the same essay came from obsidian
+        if re.sub(r"\W+", "", post["props"]["title"].lower()) not in mine:
+            found.append(post)
     found.sort(key=lambda e: (e["date"], e["fn"]))
     for i, e in enumerate(found, 1):
         e["no"] = f"{i:03d}"
     return found
+
+def substack_posts():
+    """Published posts from the substack's public feed (empty if it's private or offline)."""
+    import urllib.request, email.utils, xml.etree.ElementTree as ET
+    sub = fields(os.path.join(SRC, "settings.md"))[0].get("substack", "https://wabberjocky.substack.com").rstrip("/")
+    try:
+        req = urllib.request.Request(sub + "/feed", headers={"User-Agent": "wabberjocky.co"})
+        root = ET.fromstring(urllib.request.urlopen(req, timeout=20).read())
+    except Exception as err:
+        print("mise: substack feed not available:", err)
+        return []
+    ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
+    posts = []
+    for it in root.iter("item"):
+        title = html.unescape((it.findtext("title") or "").strip())
+        body = it.findtext("content:encoded", namespaces=ns) or ""
+        body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", body)
+        body = re.sub(r'(?is)<div class="subscription-widget.*?</div>\s*</div>', "", body)
+        try:
+            d = email.utils.parsedate_to_datetime(it.findtext("pubDate")).date()
+        except Exception:
+            d = datetime.date.today()
+        if title:
+            posts.append({"props": {"title": title, "summary": html.unescape((it.findtext("description") or "").strip())},
+                          "html": body, "link": it.findtext("link") or sub, "date": d, "fn": "~" + title})
+    return posts
 
 def notes():
     path = os.path.join(SRC, "notes.md")
@@ -132,6 +162,12 @@ def build(out_root):
     data = {}
     for e in es:
         p = e["props"]
+        if "html" in e:  # came from substack
+            words = len(re.sub(r"<[^>]+>", " ", e["html"]).split())
+            data[e["no"]] = {"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")),
+                             "date": short(e["date"]), "min": max(1, round(words / 230)), "body": [f'<div class="ss">{e["html"]}</div>'],
+                             "copy": "", "link": e["link"]}
+            continue
         body = blocks(e["body"], images)
         words = len(re.sub(r"<[^>]+>", " ", " ".join(body)).split())
         data[e["no"]] = {
@@ -196,8 +232,8 @@ def build(out_root):
             f'<link rel="alternate" type="application/rss+xml" title="mise en place" href="{html.escape(sub)}/feed">'
             f'<style>{css}</style></head><body data-v="essays"><div class="wrap">'
             f'<article class="reader" id="reader"></article>'
-            f'<div class="text"><div class="top"><a class="mark" href="#">mise en place</a><nav>{nav}<a class="home" href="/">↼ wabberjocky</a></nav></div>'
-            f'{views}<p class="foot"><a href="/">wabberjocky.co</a></p></div></div><script>{js}</script></body></html>')
+            f'<div class="text"><div class="top"><a class="mark" href="#" aria-label="mise en place">'+"".join(f'<span{" class=d" if c == "·" else ""}>{c}</span>' for c in "mise·en·place")+f'</a><nav>{nav}</nav></div>'
+            f'{views}<p class="foot"><a href="/">↼ wabberjocky.co</a></p></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
     out = os.path.join(out_root, "mise")
     os.makedirs(os.path.join(out, "images"), exist_ok=True)

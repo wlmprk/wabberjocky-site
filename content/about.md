@@ -7,7 +7,7 @@ Lines starting with # are notes to yourself and never show on the site.
 name: will 건 park
 tagline: photographer and applied anthropologist based in nyc
 
-currently: events at [telos.haus](https://telos.haus), writing at [mise en place](#mise)
+currently: events at [telos.haus](https://telos.haus), writing at [mise en place](/mise/)
 background: [tech](https://showrunner.nyc), [fashion](https://dialective.xyz), [arts publishing](https://www.ratrockmagazine.com), [journalism](https://theexonian.net)
 dream: to create my own cultural institution and be a patron of the arts
 motivation: to help artists make art and money

@@ -26,7 +26,7 @@ def inline(text):
             return f'<a data-photo="{url[7:]}">{words}</a>'
         if url.startswith("#"):
             return f'<a data-note="{url[1:]}">{words}</a>'
-        ext = "" if url.startswith("mailto:") else ' target="_blank" rel="noopener"'
+        ext = "" if url.startswith(("mailto:", "/")) else ' target="_blank" rel="noopener"'
         return f'<a href="{url}"{ext}>{words}</a>'
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
 
@@ -186,7 +186,7 @@ def page():
             f'<style>{css}</style></head><body><div class="wrap">'
             f'<div class="left"><div class="pics">{cells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
             f'<div class="text"><div class="top">{mark}<nav>{nav}</nav></div>{views()}'
-            f'<div class="foot"><span>{inline(about.get("place",""))}</span></div></div></div><script>{js}</script></body></html>')
+            f'<div class="foot"><span>{inline(about.get("place",""))}</span></div></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
 # ---------- write ----------
 
