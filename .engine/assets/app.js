@@ -43,7 +43,7 @@ function showNote(k){
   if(n.guest) loadGuestbook();
 }
 function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
-  const w=document.createElement('div');w.className='who';w.textContent=[e.name,e.from].filter(Boolean).join(', ')+' · '+(e.at||'').slice(2,10).replace(/-/g,'.');d.appendChild(w);return d}
+  const w=document.createElement('div');w.className='who';w.textContent=[e.name,e.from].filter(Boolean).join(', ')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
 async function loadGuestbook(){const list=note.querySelector('.gb .list'),form=note.querySelector('.gb form'),msg=note.querySelector('.gbmsg');
   try{const r=await fetch(GB+'/entries');const es=await r.json();list.innerHTML='';
     if(!es.length)list.innerHTML='<p class="mute">no notes yet. be the first.</p>';es.forEach(e=>list.appendChild(entryHTML(e)))}
