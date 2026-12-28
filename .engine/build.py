@@ -81,11 +81,51 @@ for chunk in re.split(r"^(?=#{1,2} )", open(C("projects.md"), encoding="utf-8").
 def tags(t):
     return sorted(set(x.lower() for x in re.findall(r"(?<![\w&])#([a-z][\w-]*)", t, re.I)))
 
-posts = []  # lists.md: "## date" then the post; #tags make lists
-for chunk in re.split(r"^## ", open(C("lists.md"), encoding="utf-8").read(), flags=re.M)[1:]:
-    when, _, body = chunk.partition("\n")
-    if body.strip():
-        posts.append({"when": when.strip(), "tags": tags(body), "body": body.strip()})
+LISTDIR = C("lists")
+list_images = set()
+
+def list_img(name):
+    list_images.add(name)
+    return f'lists/{html.escape(name)}'
+
+def split_props(raw):
+    raw = raw.lstrip()
+    if not raw.startswith("---"):
+        return {}, raw
+    _, head, body = (raw.split("---", 2) + ["", ""])[:3]
+    return dict(fields(head.splitlines())), body
+
+IMG = re.compile(r"!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]")
+lists = []
+for fn in sorted(os.listdir(LISTDIR)) if os.path.isdir(LISTDIR) else []:
+    if not fn.endswith(".md") or fn.startswith("_"):
+        continue
+    props, body = split_props(open(os.path.join(LISTDIR, fn), encoding="utf-8").read())
+    body = re.sub(r"%%.*?%%", "", body, flags=re.S)
+    lst = {"id": "list-" + re.sub(r"\W+", "-", fn[:-3].lower()).strip("-"), "title": props.get("title") or fn[:-3],
+           "group": props.get("group", "lists").lower(), "order": int(props.get("order", "99") or 99), "items": [], "posts": []}
+    if lst["group"] == "log":
+        for chunk in re.split(r"^## ", body, flags=re.M)[1:]:
+            when, _, b = chunk.partition("\n")
+            if b.strip():
+                lst["items"].append({"when": when.strip(), "tags": tags(b), "body": b.strip()})
+    elif lst["group"].startswith("portfolio"):
+        for blk in re.split(r"\n\s*\n", body):
+            first, _, rest = blk.strip().partition("\n")
+            m = IMG.fullmatch(first.strip())
+            if m:
+                lst["items"].append({"img": m.group(1).strip(), "cap": " ".join(l.strip() for l in rest.splitlines() if l.strip())})
+    else:
+        for ln in body.splitlines():
+            m = re.match(r"^\s*[-*]\s+(.*)$", ln)
+            if m and m.group(1).strip():
+                t = m.group(1)
+                im = IMG.search(t)
+                fav = bool(re.search(r"(?<!\w)#fav\b", t, re.I))
+                t = re.sub(r"(?<!\w)#fav\b", "", IMG.sub("", t), flags=re.I).strip()
+                lst["items"].append({"text": t, "img": im.group(1).strip() if im else "", "fav": fav})
+    lists.append(lst)
+lists.sort(key=lambda l: ({"log": 0, "portfolios": 1}.get(l["group"], 2), l["order"], l["title"]))
 
 # photos: captions from photos.md, dates from the camera (EXIF) or dates.json
 caps = {}
@@ -140,6 +180,27 @@ for p in projects:
     NOTES[p["id"]] = {"sec": "projects", "lead": inline(p["lead"] or p["name"] + "."),
                       "rows": [[k, inline(v)] for k, v in p["rows"]],
                       "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "pres": i["pres"]} for i in p["issues"]]}
+def list_note(l):
+    if l["group"] == "log":
+        if not l["items"]:
+            return "<p>a running log of things i like, read, watch and think about. the first posts are coming soon.</p>"
+        alltags = sorted({t for p in l["items"] for t in p["tags"]})
+        filt = ('<p class="tags"><a class="tag on" data-tag="">all</a>' + "".join(f' <a class="tag" data-tag="{t}">{t}</a>' for t in alltags) + "</p>") if alltags else ""
+        return filt + '<ul class="feed">' + "".join(f'<li data-tags="{" ".join(p["tags"])}"><span class="mute">{html.escape(p["when"])}</span><div>{post_html(p["body"])}</div></li>' for p in l["items"]) + "</ul>"
+    if not l["items"]:
+        return '<p class="mute">coming soon.</p>'
+    if l["group"].startswith("portfolio"):
+        return '<div class="pf">' + "".join(f'<figure><img src="{list_img(i["img"])}" loading="lazy" alt="{html.escape(i["cap"])}">'
+                                            + (f'<figcaption>{inline(i["cap"])}</figcaption>' if i["cap"] else "") + "</figure>" for i in l["items"]) + "</div>"
+    def item(i):
+        img = f'<img src="{list_img(i["img"])}" loading="lazy" alt="">' if i["img"] else ""
+        fav = ' <span class="fav">fav</span>' if i["fav"] else ""
+        return f"<li>{img}<span>{inline(i['text'])}{fav}</span></li>"
+    return '<ul class="li">' + "".join(item(i) for i in l["items"]) + "</ul>"
+
+for l in lists:
+    NOTES[l["id"]] = {"sec": "lists", "lead": html.escape(l["title"]) + ".", "html": list_note(l)}
+
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a time with me.", "book": True}
 
@@ -158,7 +219,7 @@ def post_html(t):
         blk = blk.strip()
         m = re.match(r"^!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$", blk)
         if m:
-            out.append(f'<img class="pimg" src="photos/{html.escape(m.group(1).strip())}" loading="lazy" alt="">')
+            out.append(f'<img class="pimg" src="{list_img(m.group(1).strip())}" loading="lazy" alt="">')
         elif blk:
             h = "<br>".join(inline(l) for l in blk.splitlines())
             out.append("<p>" + re.sub(r"(?<![\w&])#([a-z][\w-]*)", lambda x: f'<a class="tag" data-tag="{x.group(1).lower()}">#{x.group(1)}</a>', h, flags=re.I) + "</p>")
@@ -166,13 +227,19 @@ def post_html(t):
 
 def views():
     a = about
-    if posts:
-        alltags = sorted({t for p in posts for t in p["tags"]})
-        filt = '<p class="tags"><a class="tag on" data-tag="">all</a>' + "".join(f' <a class="tag" data-tag="{t}">{t}</a>' for t in alltags) + "</p>"
-        feed = filt + '<ul class="feed">' + "".join(
-            f'<li data-tags="{" ".join(p["tags"])}"><span class="mute">{html.escape(p["when"])}</span><div>{post_html(p["body"])}</div></li>' for p in posts) + "</ul>"
-    else:
-        feed = "<p>a running log of things i like, read, watch and think about. the first ones are coming soon.</p>"
+    favs = [(l, i) for l in lists if l["group"] == "lists" for i in l["items"] if i["fav"]]
+    def group(name, label):
+        ls = [l for l in lists if l["group"] == name or (name == "lists" and l["group"] == "log")]
+        if not ls:
+            return ""
+        def count(l):
+            n = len(l["items"])
+            return f'{n} {"photo" if name == "portfolios" else "post" if l["group"] == "log" else "thing"}{"s" if n != 1 else ""}' if n else "soon"
+        return (f'<p class="h">{label}</p><div class="rows lrows">' + "".join(
+            f'<span class="l"><a data-note="{l["id"]}">{html.escape(l["title"])}</a></span><span class="mute">{count(l)}</span>' for l in ls) + '</div><div class="gap"></div>')
+    feed = ((f'<p class="h">favorites</p><ul class="plain favs">' + "".join(
+                f'<li>{inline(i["text"])} <a class="mute" data-note="{l["id"]}">· {html.escape(l["title"])}</a></li>' for l, i in favs) + '</ul><div class="gap"></div>') if favs else "") \
+        + group("portfolios", "portfolios") + group("lists", "lists")
     def plist(era):
         ps = [p for p in projects if p["era"] == era]
         return (f'<p class="h">{era}</p><div class="rows">' + "".join(
@@ -243,7 +310,22 @@ if os.path.isdir(os.path.join(ROOT, "pdfs")):
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())
 open(os.path.join(OUT, "CNAME"), "w").write("wabberjocky.co\n")
 open(os.path.join(OUT, ".nojekyll"), "w").write("")
-print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(posts)} list posts")
+os.makedirs(os.path.join(OUT, "lists"), exist_ok=True)
+for name in list_images:  # photos used in lists: from lists/images, else the photo wall
+    src = next((p for p in (os.path.join(LISTDIR, "images", name), os.path.join(ROOT, "photos", name)) if os.path.exists(p)), None)
+    if not src:
+        print("lists: missing image", name)
+        continue
+    dst = os.path.join(OUT, "lists", name)
+    if Image and os.path.getsize(src) > 900_000:
+        try:
+            from PIL import ImageOps
+            im = ImageOps.exif_transpose(Image.open(src)); im.thumbnail((1800, 1800)); im.convert("RGB").save(dst, "JPEG", quality=82)
+            continue
+        except Exception:
+            pass
+    shutil.copy2(src, dst)
+print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(lists)} lists")
 
 import mise  # wabberjocky.co/mise, the essays
 mise.build(OUT)

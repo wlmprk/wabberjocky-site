@@ -36,6 +36,7 @@ function showNote(k){
   if(n.video) h+='<div class="vid">▶ film plays here</div>';
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
   if(n.issues&&n.issues.length) h+='<p class="h">issues</p><ul class="plain issues">'+n.issues.map(i=>`<li>${i.pdf?`<a href="#pdf/${encodeURIComponent(i.pdf)}">${i.name}</a>`:i.name}${i.pres?' <span class="pres">president</span>':''}</li>`).join('')+'</ul><div class="gap"></div>';
+  if(n.html) h+=n.html;
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.book) h+='<div class="bk"></div>';
@@ -144,9 +145,11 @@ function showPdf(f){hidePhoto();const src='pdfs/'+f;
 
 // lists: tap a tag to see only that list
 document.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t)return;e.preventDefault();const tag=t.dataset.tag;
-  document.querySelectorAll('#v-lists .tags .tag').forEach(a=>a.classList.toggle('on',a.dataset.tag===tag));
-  document.querySelectorAll('#v-lists .feed li').forEach(li=>li.style.display=(!tag||li.dataset.tags.split(' ').includes(tag))?'':'none');
-  if(document.body.dataset.v!=='lists') location.hash='lists'});
+  const root=t.closest('.inner')||document;
+  root.querySelectorAll('.tags .tag').forEach(a=>a.classList.toggle('on',a.dataset.tag===tag));
+  root.querySelectorAll('.feed li').forEach(li=>li.style.display=(!tag||li.dataset.tags.split(' ').includes(tag))?'':'none')});
+// portfolio photos: tap to see one big, tap again to go back
+document.addEventListener('click',e=>{const f=e.target.closest('.pf figure');if(f){f.parentElement.classList.toggle('one');f.classList.toggle('big');if(f.classList.contains('big'))f.scrollIntoView({block:'start'})}});
 
 // footer: the date and time in new york, 24-hour
 const clockEl=document.querySelector('.clock');

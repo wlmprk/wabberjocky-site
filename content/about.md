@@ -18,8 +18,6 @@ message: please leave me a [message](mailto:email@wabberjocky.co) if you would l
 find me: you can also find me [here](#elsewhere).
 elsewhere: [instagram](https://www.instagram.com/wabberjocky/), [substack](https://wabberjocky.substack.com)
 guestbook line: please sign the [guestbook](#guestbook) before you leave :)
-# a random note from a past traveler. they read one, then leave one for the next person.
-random line: or [pull a random note](#random) from someone who passed through.
 
 signoff: godspeed,
 name: will 건 park
