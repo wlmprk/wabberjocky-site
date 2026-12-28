@@ -1,4 +1,4 @@
-const E=__ESSAYS__, ORDER=__ORDER__, EMPTY=__EMPTY__, FORM=__FORM__;
+const SUB=__SUB__, E=__ESSAYS__, ORDER=__ORDER__, EMPTY=__EMPTY__, FORM=__FORM__;
 const reader=document.getElementById('reader'), phone=()=>matchMedia('(max-width:760px)').matches;
 if(/[?&]me\b/.test(location.search)) localStorage.setItem('mise-me','1');
 if(localStorage.getItem('mise-me')) document.body.classList.add('me');
@@ -11,7 +11,7 @@ function essay(no){
   <h1>${e.title}</h1>${e.summary?`<p class="dek">${e.summary}</p>`:''}
   <div class="body">${e.body.join('')}</div>
   <div class="end">${FORM}<p class="links">${older?`<a href="#${older}">← ${older}</a>`:''}${newer?`<a href="#${newer}">${newer} →</a>`:''}<a href="/">↼ wabberjocky.co</a></p>
-  ${e.link?`<a class="out" href="${e.link}" target="_blank" rel="noopener">comment on substack ↗</a>`:`<button class="copy" data-no="${e.no}">copy for substack</button>`}</div></div>`;
+  ${e.link?`<a class="out" href="${e.link}" target="_blank" rel="noopener">comment on substack ↗</a>`:`<span class="copy"><button class="copy" data-no="${e.no}">1. copy for substack</button> &nbsp; <a class="copy" href="${SUB}/publish/post?type=newsletter" target="_blank" rel="noopener">2. open a new substack post ↗</a></span>`}</div></div>`;
   reader.scrollTop=0;
   document.querySelectorAll('.list a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+no));
 }
@@ -24,7 +24,7 @@ function route(){
   if(!reader.innerHTML||!phone()){ORDER.length?essay(ORDER[0]):reader.innerHTML=EMPTY}
 }
 document.addEventListener('click',async ev=>{
-  const b=ev.target.closest('.copy'); if(!b) return;
+  const b=ev.target.closest('button.copy'); if(!b) return;
   const h=E[b.dataset.no].copy, plain=h.replace(/<\/(p|h1|h3|h2|blockquote|li)>/g,'\n\n').replace(/<[^>]+>/g,'');
   try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
     b.textContent='copied. paste it into a new substack post.'}

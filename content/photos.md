@@ -1,49 +1,248 @@
 # photos
 
-One line per photo: photo | place | caption
+Every photo on the wall, in wall order (oldest first). You can see each one right here.
+Under each photo, write where it was taken after **place:** and what you want to say after **caption:**.
+Leave them empty to show only the date. Links work: [ratrock magazine](https://...).
 
-To add a photo, drag the file into the photos folder (in Obsidian's file list or in Finder),
-then add a line here with its file name, like: DSC01234.jpg | lisbon | the man with the bubbles
-Leave place or caption empty to show only the date. Links work: [ratrock magazine](https://...)
-The wall orders photos by the date the camera recorded.
+To add a photo: drag it into the **photos** folder, then copy one block below and change the file name.
+The |400 after the name only sets how big it looks here in Obsidian.
 
-img_6091.jpg | |
-DSC02492.jpg | |
-DSC02493.jpg | |
-DSC02551.jpg | |
-DSC02651.jpg | |
-station.jpg | |
-DSC07409.jpg | |
-DSC07739.jpg | |
-DSC07772.jpg | |
-IMG_3392.jpg | |
-IMG_3393.jpg | |
-IMG_3394.jpg | |
-IMG_3395.jpg | |
-IMG_3396.jpg | |
-IMG_3397.jpg | |
-DSC00085.jpg | |
-DSC00364.jpg | |
-DSC01776.jpg | |
-DSC01881.jpg | |
-DSC03196.jpg | |
-DSC03631.jpg | |
-DSC03880.jpg | |
-DSC05269.jpg | |
-DSC05343.jpg | |
-DSC05439.jpg | |
-DSC05746.jpg | |
-DSC06465.jpg | |
-DSC06900.jpg | |
-DSC07003.jpg | |
-DSC07130.jpg | |
-DSC07740.jpg | |
-DSC09752.jpg | |
-DSC01969.jpg | |
-DSC02280.jpg | |
-DSC02534.jpg | |
-DSC03469.jpg | |
-DSC03542.jpg | |
-DSC03748.jpg | |
-DSC01407.jpg | |
-4H9A3813.jpg | | the cover for a series shot for [ratrock magazine](https://www.ratrockmagazine.com/feature/2026/5/21/will-park). shot by sophia zhu.
+---
+
+![[img_6091.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02492.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02493.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02551.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02651.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[station.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07409.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07739.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07772.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3392.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3393.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3394.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3395.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3396.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[IMG_3397.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC00085.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC00364.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC01776.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC01881.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03196.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03631.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03880.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC05269.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC05343.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC05439.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC05746.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC06465.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC06900.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07003.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07130.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC07740.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC09752.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC01969.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02280.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC02534.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03469.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03542.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC03748.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[DSC01407.jpg|400]]
+place: 
+caption: 
+
+---
+
+![[4H9A3813.jpg|400]]
+place: 
+caption: the cover for a series shot for [ratrock magazine](https://www.ratrockmagazine.com/feature/2026/5/21/will-park). shot by sophia zhu.

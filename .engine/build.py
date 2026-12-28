@@ -81,11 +81,24 @@ logbook = folder("logbook")
 
 # photos: captions from photos.md, dates from the camera (EXIF) or dates.json
 caps = {}
+cur = None
 for ln in open(C("photos.md"), encoding="utf-8"):
-    ln = re.sub(r"!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", ln)
+    emb = re.match(r"^\s*!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*(.*)$", ln)
+    if emb:  # ![[photo.jpg|400]] starts a photo; place: and caption: lines below fill it in
+        cur = emb.group(1).strip()
+        caps.setdefault(cur, {"place": "", "cap": ""})
+        rest = [p.strip() for p in emb.group(2).split("|")]
+        if len(rest) >= 2:  # old one-line style: ![[file]] | place | caption
+            caps[cur] = {"place": rest[1], "cap": rest[2] if len(rest) > 2 else ""}
+        continue
+    m = re.match(r"^\s*(place|caption):\s*(.*)$", ln)
+    if m and cur:
+        caps[cur]["place" if m.group(1) == "place" else "cap"] = m.group(2).strip()
+        continue
     parts = [p.strip() for p in ln.split("|")]
-    if len(parts) >= 2 and parts[0].lower().endswith((".jpg", ".jpeg", ".png")):
+    if len(parts) >= 2 and parts[0].lower().endswith((".jpg", ".jpeg", ".png")):  # old style: file | place | caption
         caps[parts[0]] = {"place": parts[1], "cap": parts[2] if len(parts) > 2 else ""}
+        cur = None
 
 dates = json.load(open(os.path.join(ENGINE, "dates.json")))
 photo_files = [f for f in os.listdir(os.path.join(ROOT, "photos")) if f.lower().endswith((".jpg", ".jpeg", ".png"))]
@@ -128,11 +141,12 @@ for l in logbook:
                              "date": " · ".join(x for x in (m.get("type", ""), m.get("date", "")) if x),
                              "body": [inline(m["thought"])] * bool(m.get("thought")) + [inline(x) for x in l["paras"]]}
 
-NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note, say where you're from, sign your name.", "guest": True}
+NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
+NOTES["book"] = {"sec": "about", "lead": "book a time with me.", "book": True}
 
 # ---------- page ----------
 
-HIDDEN = {"elsewhere"}  # rows that stay folded behind ··· until clicked, like madqh's corners
+HIDDEN = set()  # rows that stay folded behind ··· until clicked, like madqh's corners
 
 def rows(pairs, cls="rows"):
     def val(k, v):
@@ -156,14 +170,20 @@ def views():
     else:
         lists["logbook"] = "<p>books, films, essays and references, with a line or two on each. the first entries are coming soon.</p>"
     proj = "".join(f'<span class="l"><a data-note="{p["id"]}">{html.escape(p["name"])}</a></span><span>{inline(p["summary"])}</span>' for p in projects)
-    return f'''<section id="v-about" class="panel">
-<p><a class="me" data-photo="{ME}">{html.escape(a.get("name","")).replace("건", '<span class="k">건</span>')}</a></p>
-<p class="mute">{inline(a.get("tagline",""))}</p>
-<div class="gap"></div>
-{rows([(k, a[k]) for k in ("currently", "background", "dream", "motivation") if a.get(k)])}
-<div class="gap"></div>
-{rows([(k, a[k]) for k in ("contact", "elsewhere") if a.get(k)] + ([("guestbook", "[sign it](#guestbook)")] if a.get("guestbook api") else ([("guestbook", a["guestbook"])] if a.get("guestbook") else [])))}
-</section>
+    sig = a.get("signature photo", "").strip()
+    name = html.escape(a.get("name", "")).replace("건", '<span class="k">건</span>')
+    name = f'<a class="me" data-photo="{html.escape(sig)}">{name}</a>' if sig else name
+    def line(k):
+        v = a.get(k, "")
+        if k == "find me" and a.get("elsewhere"):  # "here" unfolds the list in place
+            v = inline(v).replace('<a data-note="elsewhere">', '<a class="reveal-here">', 1)
+            return f'<p class="hide">{v}<span class="more"> {inline(a["elsewhere"])}</span></p>' if v else ""
+        return f"<p>{inline(v)}</p>" if v else ""
+    letter = (f'<p>{inline(a.get("greeting", ""))}</p><p>{inline(a.get("intro", ""))}</p><div class="gap"></div>'
+              + rows([(k, a[k]) for k in ("currently", "background", "dream", "motivation") if a.get(k)])
+              + '<div class="gap"></div>' + "".join(line(k) for k in ("message", "find me", "guestbook line"))
+              + f'<div class="sign"><p>{inline(a.get("signoff", ""))}</p><p>{name}</p></div>')
+    return f'''<section id="v-about" class="panel letter">{letter}</section>
 <section id="v-projects" class="panel top"><div class="rows">{proj}</div></section>
 <section id="v-writing" class="panel top">{lists["writing"]}</section>
 <section id="v-logbook" class="panel top">{lists["logbook"]}</section>
@@ -174,7 +194,8 @@ def page():
     js = (open(os.path.join(ENGINE, "assets", "app.js"), encoding="utf-8").read()
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
-          .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", ""))))
+          .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
+          .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "writing", "logbook"))
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'

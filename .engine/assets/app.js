@@ -2,7 +2,7 @@ const P=__PHOTOS__, META=__META__, NOTES=__NOTES__;
 const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
-const GB=__GUESTBOOK__;
+const GB=__GUESTBOOK__, CAL=__CAL__;
 let lastThumb=null;
 function cap(f){const m=META[f]||{};return m.cap||''}
 function setActive(k){document.querySelectorAll('.text [data-note]').forEach(a=>a.classList.toggle('on',a.dataset.note==k))}
@@ -37,13 +37,15 @@ function showNote(k){
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
-  if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><input name="from" placeholder="from" maxlength="40"><textarea name="note" placeholder="a note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
+  if(n.book) h+='<div class="bk"></div>';
+  if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
+  if(n.book) setTimeout(startBooking);  // after the booking code below has loaded
 }
 function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
-  const w=document.createElement('div');w.className='who';w.textContent=[e.name,e.from].filter(Boolean).join(', ')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
+  const w=document.createElement('div');w.className='who';w.textContent='— '+(e.name||'anonymous')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
 async function loadGuestbook(){const list=note.querySelector('.gb .list'),form=note.querySelector('.gb form'),msg=note.querySelector('.gbmsg');
   try{const r=await fetch(GB+'/entries');const es=await r.json();list.innerHTML='';
     if(!es.length)list.innerHTML='<p class="mute">no notes yet. be the first.</p>';es.forEach(e=>list.appendChild(entryHTML(e)))}
@@ -85,3 +87,50 @@ addEventListener('hashchange',route); route();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/mise"]');if(!a||e.metaKey||e.ctrlKey)return;
   e.preventDefault();document.querySelector('.wash').classList.add('on');setTimeout(()=>location.href=a.getAttribute('href'),430)});
 addEventListener('pageshow',()=>document.querySelector('.wash')?.classList.remove('on'));
+
+document.addEventListener('click',e=>{const r=e.target.closest('.reveal-here');if(r){e.preventDefault();r.closest('.hide').classList.toggle('shown')}});
+
+// booking: a small cal.com of our own. times come from cal.com (which reads will's google calendar);
+// the page only shows them and books the one picked.
+var TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const two=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+var KINDS={call:{label:'a call',sub:'30 minutes on google meet'},tour:{label:'a tour of telos.haus',sub:'in person, brooklyn'}};
+var bk={kind:null,days:{},day:null,slot:null};
+function startBooking(){bk={kind:null,days:{},day:null,slot:null};drawBooking()}
+function drawBooking(msg){
+  const el=note.querySelector('.bk'); if(!el) return;
+  if(!CAL.user){el.innerHTML=`<p class="b">online booking opens soon. until then, write to <a href="mailto:${CAL.email}?subject=booking">${CAL.email}</a> with a few times that work and i'll send an invite.</p>`;return}
+  let h='<div class="rows bkr"><span class="l">for</span><span>'+Object.entries(KINDS).map(([k,v])=>`<a class="opt${bk.kind==k?' on':''}" data-kind="${k}">${v.label}</a>`).join(' &nbsp;·&nbsp; ')+'</span>';
+  if(bk.kind){
+    h+=`<span class="l"></span><span class="mute">${KINDS[bk.kind].sub}</span><span class="l">day</span><span class="days">`;
+    const keys=Object.keys(bk.days);
+    h+= bk.loading?'<span class="mute">finding times…</span>':(keys.length?keys.map(d=>{const t=new Date(d+'T12:00');return `<a class="opt${bk.day==d?' on':''}" data-day="${d}">${t.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()} ${t.getDate()}</a>`}).join(' '):'<span class="mute">no open times in the next two weeks. <a href="mailto:'+CAL.email+'">email me</a>.</span>');
+    h+='</span>';
+    if(bk.day){h+='<span class="l">time</span><span class="days">'+bk.days[bk.day].map(s=>{const t=new Date(s.start);return `<a class="opt${bk.slot==s.start?' on':''}" data-slot="${s.start}">${t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','')}</a>`}).join(' ')+`</span><span class="l"></span><span class="mute">times in ${TZ.replace('_',' ').toLowerCase()}</span>`}
+  }
+  h+='</div>';
+  if(bk.slot) h+=`<form class="bkf"><input name="name" placeholder="name" required maxlength="60"><input name="email" type="email" placeholder="email" required><textarea name="notes" placeholder="what would you like to talk about? (optional)" maxlength="500"></textarea><button>book ${new Date(bk.slot).toLocaleString(undefined,{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).toLowerCase()}</button><span class="bkmsg mute">${msg||''}</span></form>`;
+  el.innerHTML=h;
+}
+async function loadSlots(){
+  bk.loading=true;bk.days={};bk.day=null;bk.slot=null;drawBooking();
+  const s=new Date(),e=new Date(Date.now()+14*864e5);
+  try{const r=await fetch(`https://api.cal.com/v2/slots?eventTypeSlug=${encodeURIComponent(CAL[bk.kind])}&username=${encodeURIComponent(CAL.user)}&start=${ymd(s)}&end=${ymd(e)}&timeZone=${encodeURIComponent(TZ)}`,{headers:{'cal-api-version':'2024-09-04'}});
+    const j=await r.json(); bk.days=j.data||{}; Object.keys(bk.days).forEach(k=>{if(!bk.days[k].length)delete bk.days[k]})}
+  catch(_){bk.days={}}
+  bk.loading=false;drawBooking();
+}
+document.addEventListener('click',e=>{const a=e.target.closest('.bk [data-kind],.bk [data-day],.bk [data-slot]');if(!a)return;e.preventDefault();
+  if(a.dataset.kind){bk.kind=a.dataset.kind;loadSlots();return}
+  if(a.dataset.day){bk.day=a.dataset.day;bk.slot=null}
+  if(a.dataset.slot){bk.slot=a.dataset.slot}
+  drawBooking();});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.bkf');if(!f)return;e.preventDefault();
+  const d=Object.fromEntries(new FormData(f)),btn=f.querySelector('button'),msg=f.querySelector('.bkmsg');btn.disabled=true;msg.textContent='booking…';
+  try{const r=await fetch('https://api.cal.com/v2/bookings',{method:'POST',headers:{'content-type':'application/json','cal-api-version':'2024-08-13'},
+      body:JSON.stringify({start:new Date(bk.slot).toISOString(),eventTypeSlug:CAL[bk.kind],username:CAL.user,attendee:{name:d.name,email:d.email,timeZone:TZ},bookingFieldsResponses:d.notes?{notes:d.notes}:undefined})});
+    const j=await r.json();
+    if(!r.ok||j.status!=='success'){btn.disabled=false;msg.textContent=(j.error&&j.error.message)||'that time was just taken. pick another.';return}
+    note.querySelector('.bk').innerHTML=`<p class="b">booked. an invite is on its way to ${d.email.replace(/[<>&"]/g,'')}${bk.kind=='call'?' with the google meet link':''}. talk soon.</p>`;
+  }catch(_){btn.disabled=false;msg.textContent='something went wrong. try again, or email '+CAL.email}
+});

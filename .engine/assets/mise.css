@@ -77,3 +77,6 @@ body[data-v=essays] #v-essays,body[data-v=notes] #v-notes,body[data-v=syllabus] 
 .mark span{width:15px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-left:0;font-size:13px;line-height:1}
 .mark span.d{color:var(--blue)}.mark:hover span{color:var(--blue)}
 @media (max-width:760px){.top{flex-direction:column;gap:14px}.top nav a{margin:0 16px 0 0}}
+.reader .body figcaption{color:var(--mute);font-size:13px;line-height:18px;margin-top:8px}
+.reader span.copy button,.reader span.copy a{display:inline}
+.me .reader span.copy{display:inline-block}

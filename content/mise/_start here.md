@@ -19,12 +19,15 @@ Essays are numbered by themselves, oldest first: 001, 002, 003… You never type
 - A quote: start the line with `> `
 - A link: `[words](https://address)`
 - A photo: drag it into **images**, then write `![[photo.jpg]]` on its own line.
+- A caption: write it on the line right under the photo, with no blank line between. Photos are resized for the web by themselves.
 
 ## the other pages
 - **settings.md**: the sentence at the top, the term, your rules and the semester weeks.
 - **notes.md**: short notes between essays (the same ones you post to Substack Notes and LinkedIn).
 
 ## sending it to substack
-Open the essay on wabberjocky.co/mise/?me once on each device. After that, every essay shows a **copy for substack** link at the bottom. Tap it, open a new post on Substack, paste, and press send.
+Open wabberjocky.co/mise/?me once on each device. After that, every essay you wrote here shows two links at the bottom, only for you:
+1. **copy for substack**: copies the title, subtitle, text, photos and captions.
+2. **open a new substack post**: opens a blank post. Click into it, paste, check the photos came through, and press send.
 
 Notes whose names start with _ (like this one) never show on the site.

@@ -53,12 +53,15 @@ def blocks(body, images, absolute=False):
         b = b.strip()
         if not b or b == "---":
             continue
-        m = IMG.match(b)
-        if m:
+        first, _, rest = b.partition("\n")
+        m = IMG.match(first.strip())
+        if m:  # a photo; any lines right under it (no blank line) are its caption
             name = os.path.basename(m.group(1) or m.group(2))
             images.add(name)
             src = (SITE + "/mise/images/" if absolute else "images/") + name
-            out.append(f'<figure><img src="{html.escape(src)}" alt="" loading="lazy"></figure>')
+            cap = " ".join(l.strip().strip("*_") for l in rest.splitlines() if l.strip())
+            out.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(re.sub(r"<[^>]+>|[*_]", "", cap))}" loading="lazy">'
+                       + (f"<figcaption>{inline(cap)}</figcaption>" if cap else "") + "</figure>")
         elif b.startswith("#"):
             out.append(f'<h2>{inline(b.lstrip("#").strip())}</h2>')
         elif all(l.startswith(">") for l in b.splitlines()):
@@ -223,7 +226,7 @@ def build(out_root):
     lead_plain = re.sub(r"<[^>]+>", "", inline(settings.get("lead", "mise en place")))
     css = open(os.path.join(ENGINE, "assets", "mise.css"), encoding="utf-8").read()
     js = (open(os.path.join(ENGINE, "assets", "mise.js"), encoding="utf-8").read()
-          .replace("__ESSAYS__", json.dumps(data, ensure_ascii=False)).replace("__ORDER__", json.dumps(order))
+          .replace("__SUB__", json.dumps(sub)).replace("__ESSAYS__", json.dumps(data, ensure_ascii=False)).replace("__ORDER__", json.dumps(order))
           .replace("__EMPTY__", json.dumps(empty)).replace("__FORM__", json.dumps(form)))
     nav = "".join(f'<a href="#{v}" data-v="{v}">{v}</a>' for v in ("essays", "notes", "syllabus"))
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
