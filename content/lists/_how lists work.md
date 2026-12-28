@@ -8,6 +8,7 @@ At the top of each note, **group** decides where it shows:
 - `lists`: a list of things (books, movies, songs...)
 - `log`: your little feed, posts with a date
 **order** sets the order inside its group (1 first).
+A note with `hidden: yes` at the top stays off the site until you delete that line.
 
 ## portfolios
 Drag photos into **lists/images**, then put each one on its own line. A caption goes on the line right under it:

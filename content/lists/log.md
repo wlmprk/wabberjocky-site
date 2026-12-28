@@ -1,4 +1,5 @@
 ---
+hidden: yes
 group: log
 order: 1
 ---

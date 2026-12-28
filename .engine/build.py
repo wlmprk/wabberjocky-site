@@ -101,6 +101,8 @@ for fn in sorted(os.listdir(LISTDIR)) if os.path.isdir(LISTDIR) else []:
     if not fn.endswith(".md") or fn.startswith("_"):
         continue
     props, body = split_props(open(os.path.join(LISTDIR, fn), encoding="utf-8").read())
+    if props.get("hidden", "").lower() in ("yes", "true", "y", "1"):
+        continue  # ready but not shown yet
     body = re.sub(r"%%.*?%%", "", body, flags=re.S)
     lst = {"id": "list-" + re.sub(r"\W+", "-", fn[:-3].lower()).strip("-"), "title": props.get("title") or fn[:-3],
            "group": props.get("group", "lists").lower(), "order": int(props.get("order", "99") or 99), "items": [], "posts": []}
@@ -234,7 +236,7 @@ def views():
             return ""
         def count(l):
             n = len(l["items"])
-            return f'{n} {"photo" if name == "portfolios" else "post" if l["group"] == "log" else "thing"}{"s" if n != 1 else ""}' if n else "soon"
+            return f'{n} {"photo" if name == "portfolios" else "post" if l["group"] == "log" else "thing"}{"s" if n != 1 else ""}' if n else "coming soon"
         return (f'<p class="h">{label}</p><div class="rows lrows">' + "".join(
             f'<span class="l"><a data-note="{l["id"]}">{html.escape(l["title"])}</a></span><span class="mute">{count(l)}</span>' for l in ls) + '</div><div class="gap"></div>')
     feed = ((f'<p class="h">favorites</p><ul class="plain favs">' + "".join(
