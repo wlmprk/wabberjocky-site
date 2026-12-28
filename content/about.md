@@ -20,4 +20,3 @@ guestbook api: https://wabberjocky-guestbook.wabberjocky-guestbook.workers.dev
 
 # footer
 place: new york
-# auto-publish test
