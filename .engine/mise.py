@@ -236,7 +236,7 @@ def build(out_root):
             f'<style>{css}</style></head><body data-v="essays"><div class="wrap">'
             f'<article class="reader" id="reader"></article>'
             f'<div class="text"><div class="top"><a class="mark" href="#" aria-label="mise en place">'+"".join(f'<span{" class=d" if c == "·" else ""}>{c}</span>' for c in "mise·en·place")+f'</a><nav>{nav}</nav></div>'
-            f'{views}<p class="foot"><a href="/">↼ wabberjocky.co</a></p></div></div><div class="wash"></div><script>{js}</script></body></html>')
+            f'{views}<p class="foot"><a href="/">↼ wabberjocky.co</a> &nbsp; <span class="clock"></span></p></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
     out = os.path.join(out_root, "mise")
     os.makedirs(os.path.join(out, "images"), exist_ok=True)

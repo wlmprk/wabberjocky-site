@@ -35,6 +35,7 @@ function showNote(k){
   if(n.date) h+=`<p class="mute" style="margin:-16px 0 24px">${n.date}</p>`;
   if(n.video) h+='<div class="vid">▶ film plays here</div>';
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
+  if(n.issues&&n.issues.length) h+='<p class="h">issues</p><ul class="plain issues">'+n.issues.map(i=>`<li>${i.pdf?`<a href="#pdf/${encodeURIComponent(i.pdf)}">${i.name}</a>`:i.name}${i.pres?' <span class="pres">president</span>':''}</li>`).join('')+'</ul><div class="gap"></div>';
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.book) h+='<div class="bk"></div>';
@@ -59,8 +60,9 @@ async function loadGuestbook(){const list=note.querySelector('.gb .list'),form=n
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('photo/')) showPhoto(h.slice(6));
+  else if(h.startsWith('pdf/')) showPdf(h.slice(4));
   else if(NOTES[h]) showNote(h);
-  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['writing','projects','logbook'].includes(h)?h:'about')}
+  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists'].includes(h)?h:'about')}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
@@ -134,3 +136,48 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('.bkf');if
     note.querySelector('.bk').innerHTML=`<p class="b">booked. an invite is on its way to ${d.email.replace(/[<>&"]/g,'')}${bk.kind=='call'?' with the google meet link':''}. talk soon.</p>`;
   }catch(_){btn.disabled=false;msg.textContent='something went wrong. try again, or email '+CAL.email}
 });
+
+// a pdf (like a magazine issue) opens on the left screen
+function showPdf(f){hidePhoto();const src='pdfs/'+f;
+  note.innerHTML=`<a class="x" href="#projects">close ✕</a><div class="inner wide"><p class="mute" style="margin-bottom:14px">${decodeURIComponent(f).replace(/[<>&]/g,'')} &nbsp;·&nbsp; <a href="${src}" target="_blank" rel="noopener">open full screen ↗</a></p><iframe class="pdf" src="${src}#view=FitH"></iframe></div>`;
+  note.classList.add('open');setView('projects')}
+
+// lists: tap a tag to see only that list
+document.addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t)return;e.preventDefault();const tag=t.dataset.tag;
+  document.querySelectorAll('#v-lists .tags .tag').forEach(a=>a.classList.toggle('on',a.dataset.tag===tag));
+  document.querySelectorAll('#v-lists .feed li').forEach(li=>li.style.display=(!tag||li.dataset.tags.split(' ').includes(tag))?'':'none');
+  if(document.body.dataset.v!=='lists') location.hash='lists'});
+
+// footer: the date and time in new york, 24-hour
+const clockEl=document.querySelector('.clock');
+function tick(){if(!clockEl)return;const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  clockEl.textContent=`${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`}
+tick();setInterval(tick,10000);
+
+// guestbook admin: open wabberjocky.co/?gbkey=... once on a device and every note gets a delete link there
+(function(){const m=location.search.match(/[?&]gbkey=([\w-]+)/);if(m){localStorage.setItem('gbkey',m[1]);history.replaceState(null,'',location.pathname+location.hash)}})();
+const GBKEY=localStorage.getItem('gbkey');
+const _entryHTML=entryHTML;
+entryHTML=function(e){const d=_entryHTML(e);if(GBKEY&&e.id){const x=document.createElement('a');x.className='del';x.textContent='delete';
+  x.onclick=async ev=>{ev.preventDefault();if(!confirm('delete this note?'))return;
+    const r=await fetch(GB+'/entries/'+e.id,{method:'DELETE',headers:{'x-admin':GBKEY}});if(r.ok)d.remove();else alert('could not delete')};d.querySelector('.who').append(' · ',x)}return d};
+
+// a random note: read one from a past traveler, then leave one for the next
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-note="random"]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
+  const box=document.querySelector('.rnd-box');if(!box)return;box.innerHTML='<p class="mute">reaching into the jar…</p>';
+  try{const es=(await (await fetch(GB+'/entries')).json()).filter(x=>x.note);
+    if(!es.length){box.innerHTML='<p class="mute">the jar is empty. be the first:</p>';return leaveOne(box)}
+    const n=es[Math.floor(Math.random()*es.length)];box.innerHTML='';
+    const q=document.createElement('blockquote');q.className='slip fade';q.textContent='“'+n.note+'”';
+    const w=document.createElement('span');w.className='mute';w.textContent=' — '+(n.name||'anonymous');q.append(w);box.append(q);
+    const nav=document.createElement('p');nav.className='mute';nav.innerHTML='<a data-note="random">another</a> &nbsp;·&nbsp; <a class="leave">leave one for the next traveler</a>';box.append(nav);
+    nav.querySelector('.leave').onclick=ev=>{ev.preventDefault();nav.remove();leaveOne(box)};
+  }catch(_){box.innerHTML='<p class="mute">the jar is stuck. try again soon.</p>'}
+},true);
+function leaveOne(box){const f=document.createElement('form');f.className='slipf fade';
+  f.innerHTML='<input name="website" class="hp" tabindex="-1" autocomplete="off"><textarea name="note" placeholder="a note for whoever comes next" maxlength="500" required></textarea><input name="name" placeholder="your name" maxlength="40"><button>drop it in</button><span class="mute msg"></span>';
+  box.append(f);f.querySelector('textarea').focus();
+  f.onsubmit=async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(f));const msg=f.querySelector('.msg');msg.textContent='…';
+    try{const r=await fetch(GB+'/sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+      if(!r.ok){msg.textContent=j.error||'something went wrong';return}
+      f.outerHTML='<p class="fade">thank you. someone will find it. <a data-note="random">read another</a></p>'}catch(_){msg.textContent='something went wrong'}}}

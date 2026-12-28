@@ -37,3 +37,9 @@ addEventListener('hashchange',route); route(); first=false;
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="/"]');if(!a||e.metaKey||e.ctrlKey)return;
   e.preventDefault();document.querySelector('.wash').classList.add('on');setTimeout(()=>location.href='/',430)});
 addEventListener('pageshow',()=>document.querySelector('.wash')?.classList.remove('on'));
+
+// footer: the date and time in new york, 24-hour
+const clockEl=document.querySelector('.clock');
+function tick(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  if(clockEl) clockEl.textContent=`${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`}
+tick();setInterval(tick,10000);

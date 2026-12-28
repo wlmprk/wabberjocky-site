@@ -57,7 +57,7 @@ a.me{text-decoration:none}a.me:hover{color:inherit;text-decoration:underline;tex
 .gb button{grid-column:1/3;justify-self:start;font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
 
 .text>section{display:none}
-body[data-v=about] #v-about,body[data-v=writing] #v-writing,body[data-v=projects] #v-projects,body[data-v=logbook] #v-logbook{display:block}
+body[data-v=about] #v-about,body[data-v=projects] #v-projects,body[data-v=lists] #v-lists{display:block}
 body.photo .text>section{display:none!important}
 .panel.top{margin:12vh 0 auto}
 #v-projects .rows{grid-template-columns:10.5em 1fr;row-gap:8px}
@@ -95,7 +95,7 @@ body.photo .text>section{display:none!important}
 .text .mark{color:var(--blue)}
 .letter p{margin-bottom:12px;max-width:30em}
 .letter .rows{margin:2px 0}
-.letter .sign{margin:28px 0 0 52%}.letter .sign p{margin-bottom:2px}
+.letter .sign{margin:28px 0 0;max-width:30em;text-align:right}.letter .sign p{margin-bottom:2px}
 .letter .hide .more{display:none}.letter .hide.shown .more{display:inline}
 .reveal-here{cursor:pointer}
 /* booking on the left */
@@ -113,3 +113,23 @@ body.photo .text>section{display:none!important}
 .gb form{grid-template-columns:1fr}.gb textarea{grid-column:1}.gb button{grid-column:1}
 .gb .e{padding:12px 0}.gb .e .who{margin-top:4px}
 .hp{position:absolute;left:-9999px}
+
+/* projects: current, then past */
+#v-projects .h{margin-bottom:6px}
+.issues li{padding:3px 0}.pres{color:var(--blue);font-size:12px;letter-spacing:.03em;margin-left:6px}
+.note .inner.wide{max-width:none;height:calc(100% - 20px);display:flex;flex-direction:column}
+iframe.pdf{flex:1;width:100%;min-height:70vh;border:0;background:#fff}
+/* lists: a little feed */
+.tags{margin-bottom:14px}.tags .tag{text-decoration:none;color:var(--mute);margin-right:10px}.tags .tag.on,.tags .tag:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue)}
+.feed{list-style:none}.feed li{display:grid;grid-template-columns:7.5em 1fr;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--mute) 30%,transparent)}
+.feed p{margin-bottom:6px}.feed a.tag{color:var(--blue);text-decoration:none}.feed .pimg{width:100%;max-width:26em;display:block;margin:4px 0 8px}
+/* the random note */
+.rnd-box{margin:6px 0 4px}
+.slip{background:#fffdf7;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:14px 16px;margin:6px 0 8px;max-width:26em;transform:rotate(-.6deg)}
+.slipf{display:grid;gap:8px;max-width:26em;margin-top:6px}
+.slipf textarea,.slipf input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--mute);padding:6px 0;outline:none;resize:none;border-radius:0}
+.slipf textarea{height:44px}
+.slipf button{justify-self:start;font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
+.gb .del{color:var(--mute);cursor:pointer}
+.clock{font-variant-numeric:tabular-nums}
+@media (max-width:760px){.feed li{grid-template-columns:1fr}.letter .sign{max-width:none}}

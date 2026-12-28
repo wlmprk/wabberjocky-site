@@ -2,7 +2,8 @@
 
 Run locally with `python3 build.py`; GitHub runs it on every push.
 """
-import html, json, os, re, shutil
+import datetime, html, json, os, re, shutil
+from zoneinfo import ZoneInfo
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(ENGINE)
@@ -56,28 +57,35 @@ def doc(path):
 about = dict(fields(open(C("about.md"), encoding="utf-8").read().splitlines()))
 
 projects = []
-for block in re.split(r"^## ", open(C("projects.md"), encoding="utf-8").read(), flags=re.M)[1:]:
-    first, *rest = block.splitlines()
-    m = re.match(r"(.+?)\s*\[(\w+)\]\s*$", first.strip())
+era = "current"
+for chunk in re.split(r"^(?=#{1,2} )", open(C("projects.md"), encoding="utf-8").read(), flags=re.M):
+    first, *rest = chunk.splitlines() or [""]
+    if re.match(r"^# (current|past)\s*$", first.strip(), re.I):
+        era = first.strip()[2:].lower()
+        continue
+    if not first.startswith("## "):
+        continue
+    m = re.match(r"(.+?)\s*\[(\w+)\]\s*$", first[3:].strip())
     if not m:
         continue
     f = fields(rest)
     d = dict(f)
-    projects.append({"id": m.group(2), "name": m.group(1), "summary": d.get("summary", ""),
-                     "lead": d.get("lead", ""), "rows": [(k, v) for k, v in f if k not in ("summary", "lead")]})
+    issues = []
+    for k, v in f:
+        if k == "issue":  # issue: name | file.pdf | president
+            bits = [b.strip() for b in v.split("|")]
+            issues.append({"name": bits[0], "pdf": bits[1] if len(bits) > 1 else "", "pres": len(bits) > 2 and "pres" in bits[2].lower()})
+    projects.append({"id": m.group(2), "name": m.group(1), "era": era, "summary": d.get("summary", ""), "lead": d.get("lead", ""),
+                     "issues": issues, "rows": [(k, v) for k, v in f if k not in ("summary", "lead", "issue")]})
 
-def folder(name):
-    items = []
-    for fn in os.listdir(C(name)):
-        if fn.endswith(".md") and fn.lower() != "readme.md" and not fn.startswith("_"):
-            meta, paras = doc(C(name, fn))
-            if not meta.get("title"):
-                continue  # half-written notes stay off the site until they have a title
-            items.append({"id": re.sub(r"\W+", "-", fn[:-3]).strip("-").lower(), "meta": meta, "paras": paras})
-    return sorted(items, key=lambda i: i["meta"].get("date", ""), reverse=True)
+def tags(t):
+    return sorted(set(x.lower() for x in re.findall(r"(?<![\w&])#([a-z][\w-]*)", t, re.I)))
 
-writing = folder("writing")
-logbook = folder("logbook")
+posts = []  # lists.md: "## date" then the post; #tags make lists
+for chunk in re.split(r"^## ", open(C("lists.md"), encoding="utf-8").read(), flags=re.M)[1:]:
+    when, _, body = chunk.partition("\n")
+    if body.strip():
+        posts.append({"when": when.strip(), "tags": tags(body), "body": body.strip()})
 
 # photos: captions from photos.md, dates from the camera (EXIF) or dates.json
 caps = {}
@@ -130,17 +138,8 @@ for f in PHOTOS:
 NOTES = {}
 for p in projects:
     NOTES[p["id"]] = {"sec": "projects", "lead": inline(p["lead"] or p["name"] + "."),
-                      "rows": [[k, inline(v)] for k, v in p["rows"]]}
-for w in writing:
-    m = w["meta"]
-    NOTES["w-" + w["id"]] = {"sec": "writing", "lead": inline(m.get("title", "")) + ".", "date": m.get("date", ""),
-                             "body": [inline(x) for x in w["paras"]]}
-for l in logbook:
-    m = l["meta"]
-    NOTES["l-" + l["id"]] = {"sec": "logbook", "lead": f'{inline(m.get("title",""))}, {inline(m.get("by",""))}.',
-                             "date": " · ".join(x for x in (m.get("type", ""), m.get("date", "")) if x),
-                             "body": [inline(m["thought"])] * bool(m.get("thought")) + [inline(x) for x in l["paras"]]}
-
+                      "rows": [[k, inline(v)] for k, v in p["rows"]],
+                      "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "pres": i["pres"]} for i in p["issues"]]}
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a time with me.", "book": True}
 
@@ -153,23 +152,33 @@ def rows(pairs, cls="rows"):
         return f'<span class="hide"><a class="reveal">···</a><span class="more">{inline(v)}</span></span>' if k in HIDDEN else inline(v)
     return f'<div class="{cls}">' + "".join(f'<span class="l">{k}</span><span>{val(k, v)}</span>' for k, v in pairs) + "</div>"
 
+def post_html(t):
+    out = []
+    for blk in re.split(r"\n\s*\n", t):
+        blk = blk.strip()
+        m = re.match(r"^!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$", blk)
+        if m:
+            out.append(f'<img class="pimg" src="photos/{html.escape(m.group(1).strip())}" loading="lazy" alt="">')
+        elif blk:
+            h = "<br>".join(inline(l) for l in blk.splitlines())
+            out.append("<p>" + re.sub(r"(?<![\w&])#([a-z][\w-]*)", lambda x: f'<a class="tag" data-tag="{x.group(1).lower()}">#{x.group(1)}</a>', h, flags=re.I) + "</p>")
+    return "".join(out)
+
 def views():
     a = about
-    lists = {"writing": "", "logbook": ""}
-    if writing:
-        lists["writing"] = '<ul class="wlist">' + "".join(
-            f'<li><span class="mute">{html.escape(w["meta"].get("date",""))}</span><span><a data-note="w-{w["id"]}">{inline(w["meta"].get("title",""))}</a>'
-            f'<span class="dek">{inline(w["meta"].get("summary",""))}</span></span></li>' for w in writing) + "</ul>"
+    if posts:
+        alltags = sorted({t for p in posts for t in p["tags"]})
+        filt = '<p class="tags"><a class="tag on" data-tag="">all</a>' + "".join(f' <a class="tag" data-tag="{t}">{t}</a>' for t in alltags) + "</p>"
+        feed = filt + '<ul class="feed">' + "".join(
+            f'<li data-tags="{" ".join(p["tags"])}"><span class="mute">{html.escape(p["when"])}</span><div>{post_html(p["body"])}</div></li>' for p in posts) + "</ul>"
     else:
-        lists["writing"] = f'<p>the first pieces are on their way. subscribe to <a href="https://wabberjocky.substack.com" target="_blank" rel="noopener">mise en place</a> to get them by email.</p>'
-    if logbook:
-        lists["logbook"] = '<ul class="wlist">' + "".join(
-            f'<li><span class="mute">{html.escape(l["meta"].get("date",""))}</span><span><span class="kind">{html.escape(l["meta"].get("type",""))}</span> '
-            f'<a data-note="l-{l["id"]}">{inline(l["meta"].get("title",""))}</a>, {inline(l["meta"].get("by",""))}'
-            f'<span class="dek">{inline(l["meta"].get("thought",""))}</span></span></li>' for l in logbook) + "</ul>"
-    else:
-        lists["logbook"] = "<p>books, films, essays and references, with a line or two on each. the first entries are coming soon.</p>"
-    proj = "".join(f'<span class="l"><a data-note="{p["id"]}">{html.escape(p["name"])}</a></span><span>{inline(p["summary"])}</span>' for p in projects)
+        feed = "<p>a running log of things i like, read, watch and think about. the first ones are coming soon.</p>"
+    def plist(era):
+        ps = [p for p in projects if p["era"] == era]
+        return (f'<p class="h">{era}</p><div class="rows">' + "".join(
+            f'<span class="l"><a data-note="{p["id"]}">{html.escape(p["name"])}</a></span><span>{inline(p["summary"])}</span>' for p in ps)
+            + '</div><div class="gap"></div>') if ps else ""
+    proj = plist("current") + plist("past")
     sig = a.get("signature photo", "").strip()
     name = html.escape(a.get("name", "")).replace("건", '<span class="k">건</span>')
     name = f'<a class="me" data-photo="{html.escape(sig)}">{name}</a>' if sig else name
@@ -178,15 +187,18 @@ def views():
         if k == "find me" and a.get("elsewhere"):  # "here" unfolds the list in place
             v = inline(v).replace('<a data-note="elsewhere">', '<a class="reveal-here">', 1)
             return f'<p class="hide">{v}<span class="more"> {inline(a["elsewhere"])}</span></p>' if v else ""
+        if k == "random line":  # a random note from the guestbook, then leave one for the next person
+            return f'<div class="rnd"><p>{inline(v)}</p><div class="rnd-box"></div></div>' if v and a.get("guestbook api") else ""
         return f"<p>{inline(v)}</p>" if v else ""
+    def lrows(pairs):  # " | " starts a new line inside a row
+        return '<div class="rows">' + "".join(f'<span class="l">{k}</span><span>{"<br>".join(inline(x.strip()) for x in v.split(" | "))}</span>' for k, v in pairs) + "</div>"
     letter = (f'<p>{inline(a.get("greeting", ""))}</p><p>{inline(a.get("intro", ""))}</p><div class="gap"></div>'
-              + rows([(k, a[k]) for k in ("currently", "background", "dream", "motivation") if a.get(k)])
-              + '<div class="gap"></div>' + "".join(line(k) for k in ("message", "find me", "guestbook line"))
+              + lrows([(k, a[k]) for k in ("currently", "background", "dream", "motivation") if a.get(k)])
+              + '<div class="gap"></div>' + "".join(line(k) for k in ("message", "find me", "guestbook line", "random line"))
               + f'<div class="sign"><p>{inline(a.get("signoff", ""))}</p><p>{name}</p></div>')
     return f'''<section id="v-about" class="panel letter">{letter}</section>
-<section id="v-projects" class="panel top"><div class="rows">{proj}</div></section>
-<section id="v-writing" class="panel top">{lists["writing"]}</section>
-<section id="v-logbook" class="panel top">{lists["logbook"]}</section>
+<section id="v-projects" class="panel top">{proj}</section>
+<section id="v-lists" class="panel top">{feed}</section>
 <div id="detail" class="panel"></div>'''
 
 def page():
@@ -197,7 +209,7 @@ def page():
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "writing", "logbook"))
+    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists"))
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
     desc = html.escape(f'{about.get("name","")}, {about.get("tagline","")}')
@@ -207,7 +219,7 @@ def page():
             f'<style>{css}</style></head><body><div class="wrap">'
             f'<div class="left"><div class="pics">{cells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
             f'<div class="text"><div class="top">{mark}<nav>{nav}</nav></div>{views()}'
-            f'<div class="foot"><span>{inline(about.get("place",""))}</span></div></div></div><div class="wash"></div><script>{js}</script></body></html>')
+            f'<div class="foot"><span class="clock" title="new york">{datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%Y.%m.%d %H:%M")}</span></div></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
 # ---------- write ----------
 
@@ -226,10 +238,12 @@ for f in PHOTOS:
         except Exception:
             pass
     shutil.copy2(src, dst)
+if os.path.isdir(os.path.join(ROOT, "pdfs")):
+    shutil.copytree(os.path.join(ROOT, "pdfs"), os.path.join(OUT, "pdfs"), ignore=shutil.ignore_patterns(".*"))
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())
 open(os.path.join(OUT, "CNAME"), "w").write("wabberjocky.co\n")
 open(os.path.join(OUT, ".nojekyll"), "w").write("")
-print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(writing)} writing, {len(logbook)} logbook")
+print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(posts)} list posts")
 
 import mise  # wabberjocky.co/mise, the essays
 mise.build(OUT)
