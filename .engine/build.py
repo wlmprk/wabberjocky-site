@@ -130,8 +130,12 @@ for l in logbook:
 
 # ---------- page ----------
 
+HIDDEN = {"elsewhere"}  # rows that stay folded behind ··· until clicked, like madqh's corners
+
 def rows(pairs, cls="rows"):
-    return f'<div class="{cls}">' + "".join(f'<span class="l">{k}</span><span>{inline(v)}</span>' for k, v in pairs) + "</div>"
+    def val(k, v):
+        return f'<span class="hide"><a class="reveal">···</a><span class="more">{inline(v)}</span></span>' if k in HIDDEN else inline(v)
+    return f'<div class="{cls}">' + "".join(f'<span class="l">{k}</span><span>{val(k, v)}</span>' for k, v in pairs) + "</div>"
 
 def views():
     a = about
@@ -177,7 +181,7 @@ def page():
             f'<title>{name}</title><meta name="description" content="{desc}"><meta property="og:title" content="{name}">'
             f'<meta property="og:description" content="{desc}"><meta property="og:image" content="https://wabberjocky.co/photos/{ME}">'
             f'<style>{css}</style></head><body><div class="wrap">'
-            f'<div class="left"><div class="pics">{cells}</div><div class="view"><img alt=""></div><div class="note"></div></div>'
+            f'<div class="left"><div class="pics">{cells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
             f'<div class="text"><div class="top">{mark}<nav>{nav}</nav></div>{views()}'
             f'<div class="foot"><span>{inline(about.get("place",""))}</span></div></div></div><script>{js}</script></body></html>')
 

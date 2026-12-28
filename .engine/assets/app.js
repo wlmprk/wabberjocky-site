@@ -1,5 +1,5 @@
 const P=__PHOTOS__, META=__META__, NOTES=__NOTES__;
-const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'),
+const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
 const GUEST=[["ana","brooklyn","the wall of photos is the best part. more of the pigeon man please."],
@@ -27,6 +27,7 @@ function showPhoto(f){
   detail.innerHTML=`<p class="mute">${String(i+1).padStart(2,'0')} / ${P.length}${m.date?' &nbsp;·&nbsp; '+m.date:''}</p>${cap(f)?`<p class="cap">${cap(f)}</p>`:'<div class="gap"></div>'}
   <p class="nav"><a href="#photo/${P[(i-1+P.length)%P.length]}">← prev</a><a href="#photo/${P[(i+1)%P.length]}">next →</a><a href="#">back to the wall</a></p>`;
   detail.classList.remove('fade');void detail.offsetWidth;detail.classList.add('fade');
+  vcap.innerHTML=detail.innerHTML;
 }
 function hidePhoto(){view.classList.remove('open');left.classList.remove('dim');document.body.classList.remove('photo')}
 
@@ -55,7 +56,14 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
   location.hash = t.dataset.photo ? 'photo/'+t.dataset.photo : t.dataset.note;
 });
-view.addEventListener('click',e=>{if(e.target.closest('a'))return; location.hash=''});
+const phone=()=>matchMedia('(max-width:760px)').matches;
+view.addEventListener('click',e=>{if(e.target.closest('a')||phone())return; location.hash=''});
+let tx=null;
+view.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+view.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  const h=location.hash.slice(1); if(!h.startsWith('photo/')||Math.abs(dx)<50)return; const i=P.indexOf(h.slice(6));
+  location.hash='photo/'+P[(i+(dx<0?1:-1)+P.length)%P.length]});
+document.addEventListener('click',e=>{const r=e.target.closest('.reveal');if(r){e.preventDefault();r.parentElement.classList.add('shown')}});
 document.addEventListener('keydown',e=>{
   const h=location.hash.slice(1);
   if(e.key=='Escape') location.hash=(NOTES[h]&&NOTES[h].sec!='about')?NOTES[h].sec:'';
