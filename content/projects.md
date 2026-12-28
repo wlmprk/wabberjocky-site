@@ -7,7 +7,7 @@ Every other "label: text" line becomes a row on the page, like Sean's.
 ## mise en place [mise]
 summary: writing on the art and work of bringing people together
 lead: mise en place is where i write on the art and work of bringing people together.
-read: [on substack](https://wabberjocky.substack.com)
+read: [the essays](/mise/), or by email [on substack](https://wabberjocky.substack.com)
 
 ## applied anthropology [aa]
 summary: an independent practice for consulting, special projects and patronage systems research

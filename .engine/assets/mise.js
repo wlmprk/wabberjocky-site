@@ -1,0 +1,34 @@
+const E=__ESSAYS__, ORDER=__ORDER__, EMPTY=__EMPTY__, FORM=__FORM__;
+const reader=document.getElementById('reader'), phone=()=>matchMedia('(max-width:760px)').matches;
+if(/[?&]me\b/.test(location.search)) localStorage.setItem('mise-me','1');
+if(localStorage.getItem('mise-me')) document.body.classList.add('me');
+
+let first=true;
+function essay(no){
+  const e=E[no], i=ORDER.indexOf(no), newer=ORDER[i-1], older=ORDER[i+1];
+  reader.innerHTML=`<a class="x" href="#essays">close ✕</a><div class="inner${first?'':' fade'}">
+  <p class="meta"><span class="n">${e.no}</span> · ${e.date} · ${e.min} min</p>
+  <h1>${e.title}</h1>${e.summary?`<p class="dek">${e.summary}</p>`:''}
+  <div class="body">${e.body.join('')}</div>
+  <div class="end">${FORM}<p class="links">${older?`<a href="#${older}">← ${older}</a>`:''}${newer?`<a href="#${newer}">${newer} →</a>`:''}<a href="/">↼ wabberjocky.co</a></p>
+  <button class="copy" data-no="${e.no}">copy for substack</button></div></div>`;
+  reader.scrollTop=0;
+  document.querySelectorAll('.list a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+no));
+}
+function view(v){document.body.dataset.v=v;document.querySelectorAll('.top nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==v))}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(E[h]){essay(h);view('essays');document.body.classList.add('reading');return}
+  document.body.classList.remove('reading');
+  view(['notes','syllabus'].includes(h)?h:'essays');
+  if(!reader.innerHTML||!phone()){ORDER.length?essay(ORDER[0]):reader.innerHTML=EMPTY}
+}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('.copy'); if(!b) return;
+  const h=E[b.dataset.no].copy, plain=h.replace(/<\/(p|h1|h3|h2|blockquote|li)>/g,'\n\n').replace(/<[^>]+>/g,'');
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+    b.textContent='copied. paste it into a new substack post.'}
+  catch(_){b.textContent='copy didn\'t work here. try on your mac.'}
+});
+document.addEventListener('keydown',ev=>{if(ev.key=='Escape'&&E[location.hash.slice(1)]) location.hash='essays'});
+addEventListener('hashchange',route); route(); first=false;

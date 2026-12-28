@@ -209,3 +209,6 @@ open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())
 open(os.path.join(OUT, "CNAME"), "w").write("wabberjocky.co\n")
 open(os.path.join(OUT, ".nojekyll"), "w").write("")
 print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(writing)} writing, {len(logbook)} logbook")
+
+import mise  # wabberjocky.co/mise, the essays
+mise.build(OUT)
