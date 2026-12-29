@@ -2,7 +2,7 @@
 
 Run locally with `python3 build.py`; GitHub runs it on every push.
 """
-import datetime, html, json, os, re, shutil
+import base64, datetime, html, json, os, re, shutil
 from zoneinfo import ZoneInfo
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -80,6 +80,25 @@ for chunk in re.split(r"^(?=#{1,2} )", open(C("projects.md"), encoding="utf-8").
 
 def tags(t):
     return sorted(set(x.lower() for x in re.findall(r"(?<![\w&])#([a-z][\w-]*)", t, re.I)))
+
+cryptics = []  # cryptics.md, newest first: "## date" then clue:, answer:, definition:, hint: (many), explanation:, draft:
+if os.path.exists(C("cryptics.md")):
+    for chunk in re.split(r"^## ", open(C("cryptics.md"), encoding="utf-8").read(), flags=re.M)[1:]:
+        when, _, body = chunk.partition("\n")
+        f = fields(body.splitlines())
+        d = dict(f)
+        if not d.get("clue") or not d.get("answer") or d.get("draft", "").lower() in ("yes", "true", "y", "1"):
+            continue
+        try:  # clues dated in the future wait for their day (new york time); the site rebuilds every hour
+            if datetime.datetime.strptime(when.strip(), "%y.%m.%d").date() > datetime.datetime.now(ZoneInfo("America/New_York")).date():
+                continue
+        except ValueError:
+            pass
+        ans = d["answer"].strip()
+        enum = ",".join("-".join(str(len(re.sub(r"[^A-Za-z]", "", p))) for p in w.split("-")) for w in ans.split())  # mise en place -> 4,2,5
+        cryptics.append({"date": when.strip(), "clue": re.sub(r"\s*\([\d,\- ]+\)\s*$", "", d["clue"]).strip(), "enum": enum,
+                         "answer": re.sub(r"[^A-Za-z]", "", ans).upper(), "shape": re.sub(r"[A-Za-z]", "_", ans.upper()),
+                         "definition": d.get("definition", ""), "hints": [v for k, v in f if k == "hint"], "explanation": d.get("explanation", "")})
 
 LISTDIR = C("lists")
 list_images = set()
@@ -173,7 +192,7 @@ META = {}
 for f in PHOTOS:
     c = caps.get(f, {})
     bits = [short(dates.get(f))] + ([html.escape(c["place"])] if c.get("place") else [])
-    META[f] = {"date": " · ".join(b for b in bits if b), "cap": inline(c["cap"]) if c.get("cap") else ""}
+    META[f] = {"date": " · ".join(b for b in bits if b), "cap": inline(c["cap"]) if c.get("cap") else "", "d": short(dates.get(f))}
 
 # ---------- left-side pages ----------
 
@@ -268,6 +287,7 @@ def views():
     return f'''<section id="v-about" class="panel letter">{letter}</section>
 <section id="v-projects" class="panel top">{proj}</section>
 <section id="v-lists" class="panel top">{feed}</section>
+<section id="v-cryptic" class="panel top"><div class="cx"></div></section>
 <div id="detail" class="panel"></div>'''
 
 def page():
@@ -275,10 +295,11 @@ def page():
     js = (open(os.path.join(ENGINE, "assets", "app.js"), encoding="utf-8").read()
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
+          .replace("__CRYPTICS__", json.dumps([{**c, "answer": base64.b64encode(c["answer"].encode()).decode()} for c in cryptics], ensure_ascii=False))
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists"))
+    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists", "cryptic"))
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
     desc = html.escape(f'{about.get("name","")}, {about.get("tagline","")}')
@@ -307,6 +328,12 @@ for f in PHOTOS:
         except Exception:
             pass
     shutil.copy2(src, dst)
+os.makedirs(os.path.join(OUT, "caption"), exist_ok=True)  # the private caption game at /caption
+open(os.path.join(OUT, "caption", "index.html"), "w", encoding="utf-8").write(
+    open(os.path.join(ENGINE, "assets", "caption.html"), encoding="utf-8").read()
+    .replace("__PHOTOS__", json.dumps(PHOTOS))
+    .replace("__CAPS__", json.dumps({f: {"place": caps.get(f, {}).get("place", ""), "cap": caps.get(f, {}).get("cap", ""), "d": short(dates.get(f))} for f in PHOTOS}, ensure_ascii=False))
+    .replace("__GB__", json.dumps(about.get("guestbook api", ""))))
 if os.path.isdir(os.path.join(ROOT, "pdfs")):
     shutil.copytree(os.path.join(ROOT, "pdfs"), os.path.join(OUT, "pdfs"), ignore=shutil.ignore_patterns(".*"))
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())

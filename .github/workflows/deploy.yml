@@ -4,9 +4,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "0 13 * * 1"  # every monday, so "next sunday" on /mise stays current
+    - cron: "7 * * * *"  # every hour: new cryptics come out on their day, caption-game captions get saved, /mise stays current
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -21,7 +21,26 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
+      - name: save captions from the caption game into photos.md
+        id: caps
+        run: |
+          python .engine/sync_captions.py > saved.txt
+          if [ -s saved.txt ] && ! git diff --quiet content/photos.md; then
+            git config user.name "wabberjocky.co"
+            git config user.email "email@wabberjocky.co"
+            git commit -m "captions from the caption game" content/photos.md
+            git pull --rebase && git push
+          fi
       - run: python .engine/build.py
+      - name: clear saved captions from the caption game
+        if: hashFiles('saved.txt') != ''
+        env:
+          KEY: ${{ secrets.GB_ADMIN_KEY }}
+        run: |
+          if [ -s saved.txt ] && [ -n "$KEY" ]; then
+            python -c "import json;print(json.dumps({'files':open('saved.txt').read().splitlines()}))" > clear.json
+            curl -s -X POST https://wabberjocky-guestbook.wabberjocky-guestbook.workers.dev/captions/clear -H "x-admin: $KEY" -H "content-type: application/json" --data @clear.json
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .engine/_site

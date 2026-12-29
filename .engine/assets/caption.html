@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>caption game</title>
+<style>
+:root{--ink:#ededea;--mute:#7d7b76;--blue:#6f7bff;--paper:#f2f0ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0c0c;color:var(--ink);font:15px/20px "Areal",Arial,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:60% 40%;height:100vh}
+.pic{display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .25s}
+.side{background:var(--paper);color:#1a1a1a;padding:36px 44px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.side .mute{color:#8b877e}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.bar{height:3px;background:#dcd8cf}.bar i{display:block;height:100%;background:#1d2bff;width:0;transition:width .4s}
+label{display:block;color:#8b877e;margin-bottom:4px}
+input,textarea{width:100%;font:inherit;font-size:18px;line-height:26px;color:#1a1a1a;background:transparent;border:0;border-bottom:1px solid #8b877e;padding:6px 0;outline:none;border-radius:0;resize:none}
+textarea{height:110px}
+.btns{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+button{font:inherit;background:none;border:0;color:#1a1a1a;text-decoration:underline;text-decoration-color:#1d2bff;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+button.big{font-size:18px}
+.msg{min-height:20px;color:#1d2bff}
+.filter a{color:#8b877e;text-decoration:none;margin-right:12px}.filter a.on{color:#1a1a1a;text-decoration:underline;text-decoration-color:#1d2bff}
+.gate{max-width:28em;margin:20vh auto;padding:0 24px}
+.pop{animation:p .5s ease}@keyframes p{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (max-width:760px){.wrap{display:block;height:auto}.pic{height:52vh;padding:12px}.side{padding:22px 20px 40px}}
+</style></head><body>
+<div id="app"></div>
+<script>
+const PHOTOS=__PHOTOS__, BASE=__CAPS__, GB=__GB__;
+const app=document.getElementById('app');
+const key=()=>localStorage.getItem('gbkey');
+(function(){const m=location.search.match(/[?&]gbkey=([\w-]+)/);if(m){localStorage.setItem('gbkey',m[1]);history.replaceState(null,'',location.pathname)}})();
+let caps=JSON.parse(JSON.stringify(BASE)), order=[], i=0, mode='todo', streak=0;
+function done(f){const c=caps[f]||{};return !!(c.cap||c.place)}
+function build(){order=PHOTOS.filter(f=>mode=='all'||!done(f));if(i>=order.length)i=0}
+function gate(){app.innerHTML=`<div class="gate"><p style="margin-bottom:12px">caption game</p><p class="mute" style="color:#7d7b76">this page is only for will. open the link in your private obsidian note <b>guestbook admin (private)</b>, then come back here.</p></div>`}
+function draw(){
+  build();
+  const left=PHOTOS.filter(f=>!done(f)).length, total=PHOTOS.length;
+  if(!order.length){app.innerHTML=`<div class="gate"><p style="font-size:22px;line-height:29px;margin-bottom:10px">every photo has a caption.</p><p style="color:#7d7b76">${total} of ${total} done${streak?`, ${streak} this round`:''}. they're live on the site now. <a onclick="mode='all';i=0;draw()">look through them again</a> · <a href="/">see the site</a></p></div>`;return}
+  const f=order[i], c=caps[f]||{};
+  app.innerHTML=`<div class="wrap"><div class="pic"><img src="/photos/${encodeURIComponent(f)}" alt=""></div>
+  <div class="side">
+    <div class="top"><span>caption game</span><span class="mute"><span id="left">${left}</span> left · <a href="/">site</a></span></div>
+    <div class="bar"><i style="width:${(total-left)/total*100}%"></i></div>
+    <p class="filter"><a class="${mode=='todo'?'on':''}" data-m="todo">still to do</a><a class="${mode=='all'?'on':''}" data-m="all">all photos</a></p>
+    <p class="mute">${f}${c.d?' · taken '+c.d:''}</p>
+    <div><label>where</label><input id="place" value="${(c.place||'').replace(/"/g,'&quot;')}" placeholder="yogyakarta, 2024" autocomplete="off"></div>
+    <div><label>caption</label><textarea id="cap" placeholder="what's happening, who's in it, why you took it">${(c.cap||'').replace(/</g,'&lt;')}</textarea></div>
+    <div class="btns"><button class="big" id="save">save and next →</button><button id="skip">skip</button><button id="back">← back</button></div>
+    <p class="msg" id="msg"></p>
+    <p class="mute" style="font-size:13px">enter saves (shift+enter for a new line). links work: [words](https://...).</p>
+  </div></div>`;
+  const place=document.getElementById('place'),cap=document.getElementById('cap');
+  (c.place?cap:place).focus();
+  document.getElementById('save').onclick=save;
+  document.getElementById('skip').onclick=()=>{i=(i+1)%order.length;draw()};
+  document.getElementById('back').onclick=()=>{i=(i-1+order.length)%order.length;draw()};
+  [place,cap].forEach(el=>el.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();save()}}));
+  document.querySelectorAll('.filter a').forEach(a=>a.onclick=()=>{mode=a.dataset.m;i=0;draw()});
+}
+async function save(){
+  const f=order[i], place=document.getElementById('place').value.trim(), cap=document.getElementById('cap').value.trim(), msg=document.getElementById('msg');
+  msg.textContent='saving…';
+  try{const r=await fetch(GB+'/captions',{method:'PUT',headers:{'content-type':'application/json','x-admin':key()},body:JSON.stringify({file:f,place,cap})});
+    if(r.status==403){localStorage.removeItem('gbkey');return gate()}
+    if(!r.ok){msg.textContent='could not save. try again.';return}
+    caps[f]={...(caps[f]||{}),place,cap};streak++;
+    const before=mode=='todo'&&(place||cap);
+    if(!before)i=(i+1)%Math.max(order.length,1);
+    draw();const l=document.getElementById('left');if(l)l.parentElement.classList.add('pop');
+  }catch(_){msg.textContent='could not save. check your connection.'}
+}
+(async()=>{
+  if(!key())return gate();
+  try{const live=await (await fetch(GB+'/captions')).json();for(const [f,v] of Object.entries(live))caps[f]={...(caps[f]||{}),place:v.place,cap:v.cap}}catch(_){}
+  draw();
+})();
+</script></body></html>

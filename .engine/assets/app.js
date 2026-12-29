@@ -1,4 +1,4 @@
-const P=__PHOTOS__, META=__META__, NOTES=__NOTES__;
+const P=__PHOTOS__, META=__META__, NOTES=__NOTES__, CX=__CRYPTICS__;
 const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
@@ -22,7 +22,7 @@ function showPhoto(f){
   note.classList.remove('open'); setActive(null);
   view.classList.add('open'); left.classList.add('dim'); document.body.classList.add('photo');
   const m=META[f]||{};
-  detail.innerHTML=`<p class="mute">${String(i+1).padStart(2,'0')} / ${P.length}${m.date?' &nbsp;·&nbsp; '+m.date:''}</p>${cap(f)?`<p class="cap">${cap(f)}</p>`:'<div class="gap"></div>'}
+  detail.innerHTML=`<p class="mute">${m.date||''}</p>${cap(f)?`<p class="cap">${cap(f)}</p>`:'<div class="gap"></div>'}
   <p class="nav"><a href="#photo/${P[(i-1+P.length)%P.length]}">← prev</a><a href="#photo/${P[(i+1)%P.length]}">next →</a><a href="#">back to the wall</a></p>`;
   detail.classList.remove('fade');void detail.offsetWidth;detail.classList.add('fade');
   vcap.innerHTML=detail.innerHTML;
@@ -63,7 +63,7 @@ function route(){
   if(h.startsWith('photo/')) showPhoto(h.slice(6));
   else if(h.startsWith('pdf/')) showPdf(h.slice(4));
   else if(NOTES[h]) showNote(h);
-  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists'].includes(h)?h:'about')}
+  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists','cryptic'].includes(h)||h.startsWith('cryptic/')?(h.startsWith('cryptic/')?'cryptic':h):'about');if(h.startsWith('cryptic'))setTimeout(()=>cryptic(h.split('/')[1]))}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
@@ -184,3 +184,50 @@ function leaveOne(box){const f=document.createElement('form');f.className='slipf
     try{const r=await fetch(GB+'/sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
       if(!r.ok){msg.textContent=j.error||'something went wrong';return}
       f.outerHTML='<p class="fade">thank you. someone will find it. <a data-note="random">read another</a></p>'}catch(_){msg.textContent='something went wrong'}}}
+
+// captions written in the caption game show up right away, before they're saved into photos.md
+(async()=>{if(!GB)return;try{const c=await (await fetch(GB+'/captions')).json();
+  const esc=t=>t.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  for(const [f,v] of Object.entries(c)){if(!META[f])continue;META[f].cap=v.cap?esc(v.cap):'';META[f].date=[META[f].d,v.place&&esc(v.place)].filter(Boolean).join(' · ')}
+  const h=location.hash.slice(1);if(h.startsWith('photo/'))showPhoto(h.slice(6))}catch(_){}})();
+
+// cryptic: one clue at a time, like minute cryptic. letters in boxes, hints one by one, par like golf.
+function cryptic(n){
+  const box=document.querySelector('#v-cryptic .cx');if(!box)return;
+  if(!CX.length){box.innerHTML='<p class="lead">cryptic.</p><p>one cryptic clue at a time, written by me. the first one is coming soon.</p>';return}
+  const idx=n?Math.max(0,CX.length-parseInt(n,10)):0, c=CX[idx], no=CX.length-idx;  // newest first in the list; numbers count up from the oldest
+  const ans=atob(c.answer), key='cx-'+no, st=JSON.parse(localStorage.getItem(key)||'{"h":0,"r":[],"done":false,"g":""}');
+  const par=Math.ceil(Math.ceil(ans.length/2)/2)+1;
+  const hints=(c.definition?['the definition is underlined.']:[]).concat(c.hints);
+  const clue=()=>{let t=c.clue.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+    if(c.definition&&st.h>0){const d=c.definition.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('('+d+')','i'),'<u>$1</u>')}return t};
+  let k=0;const cells=[...c.shape].map(ch=>ch==='_'?`<input class="cl" maxlength="1" data-i="${k++}" autocomplete="off" autocapitalize="characters" spellcheck="false">`:ch===' '?'<span class="sp"></span>':`<span class="hy">${ch}</span>`).join('');
+  const score=st.h+st.r.length;
+  box.innerHTML=`<p class="mute">cryptic no. ${no} &nbsp;·&nbsp; ${c.date}</p>
+   <p class="lead cxclue">${clue()} <span class="mute">(${c.enum})</span></p>
+   <div class="cells">${cells}</div>
+   <p class="cxbtn"><a data-a="check">check</a><a data-a="hint">hint${hints.length-st.h>0?` (${hints.length-st.h} left)`:''}</a><a data-a="letter">reveal a letter</a><a data-a="give">give up</a></p>
+   <p class="cxmsg mute">${st.done?'':`par ${par}. every hint or letter you reveal counts one, like golf.`}</p>
+   <ol class="cxhints">${hints.slice(0,st.h).map(x=>`<li>${x}</li>`).join('')}</ol>
+   <div class="cxdone"></div>
+   ${CX.length>1?`<div class="gap"></div><p class="h">archive</p><ul class="plain">${CX.map((x,j)=>`<li><a href="#cryptic/${CX.length-j}" class="${j==idx?'on':''}">no. ${CX.length-j}</a> <span class="mute">${x.date}</span></li>`).join('')}</ul>`:''}`;
+  const ins=[...box.querySelectorAll('.cl')];
+  ins.forEach((el,i)=>{el.value=(st.g||'')[i]||'';if(st.r.includes(i)){el.value=ans[i];el.classList.add('rv');el.readOnly=true}
+    el.addEventListener('input',()=>{el.value=el.value.replace(/[^a-z]/gi,'').toUpperCase();save();if(el.value){const nx=ins.slice(i+1).find(x=>!x.readOnly);nx&&nx.focus()}});
+    el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value){const pv=ins.slice(0,i).reverse().find(x=>!x.readOnly);if(pv){pv.value='';pv.focus();save();e.preventDefault()}}
+      if(e.key==='Enter')act('check');if(e.key==='ArrowLeft'&&ins[i-1])ins[i-1].focus();if(e.key==='ArrowRight'&&ins[i+1])ins[i+1].focus()})});
+  function save(){st.g=ins.map(x=>x.value||' ').join('');localStorage.setItem(key,JSON.stringify(st))}
+  function finish(won){st.done=true;st.won=won;save();ins.forEach((x,i)=>{x.value=ans[i];x.readOnly=true;x.classList.add(won?'ok':'rv')});
+    const s=st.h+st.r.length,d=s-par;
+    box.querySelector('.cxmsg').innerHTML=won?`solved${s?` with ${s} help${s>1?'s':''}`:' with no help'}. ${d<0?`${-d} under par.`:d==0?'par.':`${d} over par.`}`:'revealed. there\'s always tomorrow.';
+    box.querySelector('.cxmsg').classList.toggle('win',won);
+    box.querySelector('.cxdone').innerHTML=c.explanation?`<p class="b"><span class="mute">how it works:</span> ${c.explanation.replace(/[<>]/g,'')}</p>`:'';}
+  function act(a){if(st.done&&a!=='hint')return;
+    if(a==='check'){const g=ins.map(x=>x.value).join('');if(g.length<ans.length){box.querySelector('.cxmsg').textContent='fill in every box first.';return}
+      if(g===ans)finish(true);else{box.querySelector('.cells').classList.remove('no');void box.offsetWidth;box.querySelector('.cells').classList.add('no');box.querySelector('.cxmsg').textContent='not quite.'}}
+    if(a==='hint'&&st.h<hints.length){st.h++;save();cryptic(n)}
+    if(a==='letter'){const i=ins.findIndex((x,i)=>!st.r.includes(i)&&x.value!==ans[i]);if(i<0)return act('check');st.r.push(i);save();cryptic(n)}
+    if(a==='give'&&confirm('show the answer?'))finish(false)}
+  box.querySelectorAll('.cxbtn a').forEach(x=>x.onclick=e=>{e.preventDefault();act(x.dataset.a)});
+  if(st.done)finish(st.won);else{const f=ins.find(x=>!x.value&&!x.readOnly);f&&!phone()&&f.focus()}
+}

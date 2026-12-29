@@ -146,3 +146,18 @@ iframe.pdf{flex:1;width:100%;min-height:70vh;border:0;background:#fff}
 .pf figure.big img{aspect-ratio:auto;max-height:78vh;object-fit:contain}.pf figure.big figcaption{display:block}
 @media (max-width:760px){.lrows{grid-template-columns:1fr auto}.pf{grid-template-columns:repeat(2,1fr)}}
 .note .inner:has(.pf){max-width:none}
+/* cryptic */
+body[data-v=cryptic] #v-cryptic{display:block}
+.cxclue{margin:10px 0 22px;font-size:22px;line-height:29px;letter-spacing:-.01em}.cxclue u{text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:4px}
+.cells{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:18px}
+.cl{width:36px;height:42px;border:1.5px solid var(--ink);background:transparent;text-align:center;font:inherit;font-size:20px;color:var(--ink);text-transform:uppercase;outline:none;border-radius:0;padding:0}
+.cl:focus{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.cl.rv{color:var(--mute)}.cl.ok{border-color:var(--blue);color:var(--blue)}
+.sp{width:14px}.hy{font-size:20px;color:var(--mute)}
+.cells.no{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cxbtn a{margin-right:16px}
+.cxmsg{margin-top:12px}.cxmsg.win{color:var(--blue)}
+.cxhints{margin:12px 0 0 1.2em;color:var(--ink)}.cxhints li{padding:2px 0}
+.cxdone{margin-top:14px}
+#v-cryptic .plain a{text-decoration:none}#v-cryptic .plain a.on{text-decoration:underline;text-decoration-color:var(--blue)}
+@media (max-width:760px){.cl{width:30px;height:36px;font-size:17px}}
