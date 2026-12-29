@@ -22,7 +22,7 @@ guestbook line: please sign the [guestbook](#guestbook) before you leave :)
 signoff: godspeed,
 name: will 건 park
 # the photo that opens when someone clicks your name at the bottom. drag it into photos, then put its file name here.
-signature photo: 
+signature photo: will-dialective.jpg
 
 tagline: photographer and applied anthropologist based in nyc
 

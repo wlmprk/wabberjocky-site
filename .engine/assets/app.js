@@ -23,7 +23,7 @@ function showPhoto(f){
   view.classList.add('open'); left.classList.add('dim'); document.body.classList.add('photo');
   const m=META[f]||{};
   detail.innerHTML=`<p class="mute">${m.date||''}</p>${cap(f)?`<p class="cap">${cap(f)}</p>`:'<div class="gap"></div>'}
-  <p class="nav"><a href="#photo/${P[(i-1+P.length)%P.length]}">← prev</a><a href="#photo/${P[(i+1)%P.length]}">next →</a><a href="#">back to the wall</a></p>`;
+  <p class="nav">${i<0?'':`<a href="#photo/${P[(i-1+P.length)%P.length]}">← prev</a><a href="#photo/${P[(i+1)%P.length]}">next →</a>`}<a href="#">${i<0?'back':'back to the wall'}</a></p>`;
   detail.classList.remove('fade');void detail.offsetWidth;detail.classList.add('fade');
   vcap.innerHTML=detail.innerHTML;
 }

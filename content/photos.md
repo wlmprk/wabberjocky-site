@@ -246,3 +246,10 @@ caption:
 ![[4H9A3813.jpg|400]]
 place: 
 caption: the cover for a series shot for [ratrock magazine](https://www.ratrockmagazine.com/feature/2026/5/21/will-park). shot by sophia zhu.
+
+---
+
+%% this one isn't on the wall. it opens when someone taps your name at the bottom of the letter. %%
+![[will-dialective.jpg|400]]
+place: 
+caption: shot for [dialective](https://dialective.xyz), september 6, 2025.
