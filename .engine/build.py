@@ -54,7 +54,9 @@ def doc(path):
 
 # ---------- content ----------
 
-about = dict(fields(open(C("about.md"), encoding="utf-8").read().splitlines()))
+_about = fields(open(C("about.md"), encoding="utf-8").read().splitlines())
+about = dict(_about)
+ELSEWHERE = [v for k, v in _about if k == "elsewhere" and re.search(r"\]\(\S+\)", v)]  # only lines with a link
 
 projects = []
 era = "current"
@@ -89,11 +91,6 @@ if os.path.exists(C("cryptics.md")):
         d = dict(f)
         if not d.get("clue") or not d.get("answer") or d.get("draft", "").lower() in ("yes", "true", "y", "1"):
             continue
-        try:  # clues dated in the future wait for their day (new york time); the site rebuilds every hour
-            if datetime.datetime.strptime(when.strip(), "%y.%m.%d").date() > datetime.datetime.now(ZoneInfo("America/New_York")).date():
-                continue
-        except ValueError:
-            pass
         ans = d["answer"].strip()
         enum = ",".join("-".join(str(len(re.sub(r"[^A-Za-z]", "", p))) for p in w.split("-")) for w in ans.split())  # mise en place -> 4,2,5
         cryptics.append({"date": when.strip(), "clue": re.sub(r"\s*\([\d,\- ]+\)\s*$", "", d["clue"]).strip(), "enum": enum,
@@ -225,7 +222,8 @@ for l in lists:
     NOTES[l["id"]] = {"sec": "lists", "lead": html.escape(l["title"]) + ".", "html": list_note(l)}
 
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
-NOTES["book"] = {"sec": "about", "lead": "book a time with me.", "book": True}
+NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
+NOTES["cryptic"] = {"sec": "about", "lead": "cryptic.", "cryptic": True}
 
 # ---------- page ----------
 
@@ -274,9 +272,9 @@ def views():
     name = f'<a class="me" data-photo="{html.escape(sig)}">{name}</a>' if sig else name
     def line(k):
         v = a.get(k, "")
-        if k == "find me" and a.get("elsewhere"):  # "here" unfolds the list in place
+        if k == "find me" and ELSEWHERE:  # "here" drops down the list of links
             v = inline(v).replace('<a data-note="elsewhere">', '<a class="reveal-here">', 1)
-            return f'<p class="hide">{v}<span class="more"> {inline(a["elsewhere"])}</span></p>' if v else ""
+            return f'<div class="hide"><p>{v}</p><ul class="drop more">' + "".join(f"<li>{inline(x)}</li>" for x in ELSEWHERE) + "</ul></div>" if v else ""
         if k == "random line":  # a random note from the guestbook, then leave one for the next person
             return f'<div class="rnd"><p>{inline(v)}</p><div class="rnd-box"></div></div>' if v and a.get("guestbook api") else ""
         return f"<p>{inline(v)}</p>" if v else ""
@@ -289,7 +287,6 @@ def views():
     return f'''<section id="v-about" class="panel letter">{letter}</section>
 <section id="v-projects" class="panel top">{proj}</section>
 <section id="v-lists" class="panel top">{feed}</section>
-<section id="v-cryptic" class="panel top"><div class="cx"></div></section>
 <div id="detail" class="panel"></div>'''
 
 def page():
@@ -299,9 +296,9 @@ def page():
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
           .replace("__CRYPTICS__", json.dumps([{**c, "answer": base64.b64encode(c["answer"].encode()).decode()} for c in cryptics], ensure_ascii=False))
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
-          .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
+          .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "page": about.get("booking page", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists", "cryptic"))
+    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists"))
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
     desc = html.escape(f'{about.get("name","")}, {about.get("tagline","")}')

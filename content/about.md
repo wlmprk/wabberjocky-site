@@ -14,10 +14,15 @@ background: [fashion](https://dialective.xyz), [tech](https://showrunner.nyc), [
 dream: to create my own cultural institution and be a patron of the arts
 motivation: to help artists make art and money
 
-message: please leave me a [message](mailto:email@wabberjocky.co) if you would like to chat or [book a call](#book) with me.
+message: please leave me a [message](mailto:email@wabberjocky.co) or [book a call](#book) if you want to chat.
 find me: you can also find me [here](#elsewhere).
-elsewhere: [instagram](https://www.instagram.com/wabberjocky/), [substack](https://wabberjocky.substack.com)
-guestbook line: please sign the [guestbook](#guestbook) before you leave :)
+# the links under "here". one per line: elsewhere: [name](https://address). a line with no address stays hidden.
+elsewhere: [instagram](https://www.instagram.com/wabberjocky/)
+elsewhere: [substack](https://wabberjocky.substack.com)
+elsewhere: youtube
+elsewhere: are.na
+elsewhere: linkedin
+guestbook line: solve a [cryptic](#cryptic) or sign the [guestbook](#guestbook) before you leave :)
 
 signoff: godspeed,
 name: will 건 park
@@ -26,7 +31,9 @@ signature photo: will-dialective.jpg
 
 tagline: photographer and applied anthropologist based in nyc
 
-# booking (see "booking" in the start-here note). leave cal username empty until cal.com is set up.
+# booking: paste the link to your google calendar booking page here (see the note "booking with google calendar").
+booking page: 
+# (or, instead, a cal.com username)
 cal username: 
 call: 30min
 tour: telos-tour

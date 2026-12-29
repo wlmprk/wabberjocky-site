@@ -40,11 +40,13 @@ function showNote(k){
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.book) h+='<div class="bk"></div>';
+  if(n.cryptic) h+='<div class="cx"></div>';
   if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
-  if(n.book) setTimeout(startBooking);  // after the booking code below has loaded
+  if(n.book) setTimeout(startBooking);
+  if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());  // after the booking code below has loaded
 }
 function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
   const w=document.createElement('div');w.className='who';w.textContent='— '+(e.name||'anonymous')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
@@ -62,8 +64,9 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('photo/')) showPhoto(h.slice(6));
   else if(h.startsWith('pdf/')) showPdf(h.slice(4));
+  else if(h.startsWith('cryptic/')) {showNote('cryptic');setTimeout(()=>cryptic(h.split('/')[1]))}
   else if(NOTES[h]) showNote(h);
-  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists','cryptic'].includes(h)||h.startsWith('cryptic/')?(h.startsWith('cryptic/')?'cryptic':h):'about');if(h.startsWith('cryptic'))setTimeout(()=>cryptic(h.split('/')[1]))}
+  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists'].includes(h)?h:'about')}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
@@ -102,6 +105,8 @@ var bk={kind:null,days:{},day:null,slot:null};
 function startBooking(){bk={kind:null,days:{},day:null,slot:null};drawBooking()}
 function drawBooking(msg){
   const el=note.querySelector('.bk'); if(!el) return;
+  if(CAL.page){const u=CAL.page+(CAL.page.includes('google.com')&&!CAL.page.includes('gv=')?(CAL.page.includes('?')?'&':'?')+'gv=true':'');
+    el.innerHTML=`<p class="b mute">pick a 30-minute time. you'll get a google meet link and a calendar invite.</p><iframe class="gcal" src="${u}"></iframe>`;return}
   if(!CAL.user){el.innerHTML=`<p class="b">online booking opens soon. until then, write to <a href="mailto:${CAL.email}?subject=booking">${CAL.email}</a> with a few times that work and i'll send an invite.</p>`;return}
   let h='<div class="rows bkr"><span class="l">for</span><span>'+Object.entries(KINDS).map(([k,v])=>`<a class="opt${bk.kind==k?' on':''}" data-kind="${k}">${v.label}</a>`).join(' &nbsp;·&nbsp; ')+'</span>';
   if(bk.kind){
@@ -193,9 +198,11 @@ function leaveOne(box){const f=document.createElement('form');f.className='slipf
 
 // cryptic: one clue at a time, like minute cryptic. letters in boxes, hints one by one, par like golf.
 function cryptic(n){
-  const box=document.querySelector('#v-cryptic .cx');if(!box)return;
-  if(!CX.length){box.innerHTML='<p class="lead">cryptic.</p><p>one cryptic clue at a time, written by me. the first one is coming soon.</p>';return}
-  const idx=n?Math.max(0,CX.length-parseInt(n,10)):0, c=CX[idx], no=CX.length-idx;  // newest first in the list; numbers count up from the oldest
+  const box=note.querySelector('.cx');if(!box)return;
+  if(!CX.length){box.innerHTML='<p>cryptic clues written by me. the first ones are coming soon.</p>';return}
+  const ALL=CX.slice().reverse(), solved=j=>(JSON.parse(localStorage.getItem('cx-'+(j+1))||'{}')).done;  // no. 1 is the oldest
+  let idx=n?Math.min(ALL.length,Math.max(1,parseInt(n,10)))-1:ALL.findIndex((x,j)=>!solved(j));if(idx<0)idx=0;
+  const c=ALL[idx], no=idx+1;
   const ans=atob(c.answer), key='cx-'+no, st=JSON.parse(localStorage.getItem(key)||'{"h":0,"r":[],"done":false,"g":""}');
   const par=Math.ceil(Math.ceil(ans.length/2)/2)+1;
   const hints=(c.definition?['the definition is underlined.']:[]).concat(c.hints);
@@ -203,14 +210,14 @@ function cryptic(n){
     if(c.definition&&st.h>0){const d=c.definition.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('('+d+')','i'),'<u>$1</u>')}return t};
   let k=0;const cells=[...c.shape].map(ch=>ch==='_'?`<input class="cl" maxlength="1" data-i="${k++}" autocomplete="off" autocapitalize="characters" spellcheck="false">`:ch===' '?'<span class="sp"></span>':`<span class="hy">${ch}</span>`).join('');
   const score=st.h+st.r.length;
-  box.innerHTML=`<p class="mute">cryptic no. ${no} &nbsp;·&nbsp; ${c.date}</p>
+  box.innerHTML=`<p class="mute">no. ${no} of ${ALL.length}</p>
    <p class="lead cxclue">${clue()} <span class="mute">(${c.enum})</span></p>
    <div class="cells">${cells}</div>
    <p class="cxbtn"><a data-a="check">check</a><a data-a="hint">hint${hints.length-st.h>0?` (${hints.length-st.h} left)`:''}</a><a data-a="letter">reveal a letter</a><a data-a="give">give up</a></p>
    <p class="cxmsg mute">${st.done?'':`par ${par}. every hint or letter you reveal counts one, like golf.`}</p>
    <ol class="cxhints">${hints.slice(0,st.h).map(x=>`<li>${x}</li>`).join('')}</ol>
    <div class="cxdone"></div>
-   ${CX.length>1?`<div class="gap"></div><p class="h">archive</p><ul class="plain">${CX.map((x,j)=>`<li><a href="#cryptic/${CX.length-j}" class="${j==idx?'on':''}">no. ${CX.length-j}</a> <span class="mute">${x.date}</span></li>`).join('')}</ul>`:''}`;
+   <div class="gap"></div><p class="cxall">${ALL.map((x,j)=>`<a href="#cryptic/${j+1}" class="${j==idx?'on':''}${solved(j)?' done':''}">${j+1}</a>`).join(' ')}</p>`;
   const ins=[...box.querySelectorAll('.cl')];
   ins.forEach((el,i)=>{el.value=(st.g||'')[i]||'';if(st.r.includes(i)){el.value=ans[i];el.classList.add('rv');el.readOnly=true}
     el.addEventListener('input',()=>{el.value=el.value.replace(/[^a-z]/gi,'').toUpperCase();save();if(el.value){const nx=ins.slice(i+1).find(x=>!x.readOnly);nx&&nx.focus()}});
@@ -221,7 +228,9 @@ function cryptic(n){
     const s=st.h+st.r.length,d=s-par;
     box.querySelector('.cxmsg').innerHTML=won?`solved${s?` with ${s} help${s>1?'s':''}`:' with no help'}. ${d<0?`${-d} under par.`:d==0?'par.':`${d} over par.`}`:'revealed. there\'s always tomorrow.';
     box.querySelector('.cxmsg').classList.toggle('win',won);
-    box.querySelector('.cxdone').innerHTML=c.explanation?`<p class="b"><span class="mute">how it works:</span> ${c.explanation.replace(/[<>]/g,'')}</p>`:'';}
+    const nx=(()=>{for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length;if(!solved(j))return j+1}return null})();
+    box.querySelector('.cxdone').innerHTML=(c.explanation?`<p class="b"><span class="mute">how it works:</span> ${c.explanation.replace(/[<>]/g,'')}</p>`:'')
+      +(nx?`<p><a href="#cryptic/${nx}">try another →</a></p>`:'<p class="mute">that\'s all of them for now. more soon.</p>');}
   function act(a){if(st.done&&a!=='hint')return;
     if(a==='check'){const g=ins.map(x=>x.value).join('');if(g.length<ans.length){box.querySelector('.cxmsg').textContent='fill in every box first.';return}
       if(g===ans)finish(true);else{box.querySelector('.cells').classList.remove('no');void box.offsetWidth;box.querySelector('.cells').classList.add('no');box.querySelector('.cxmsg').textContent='not quite.'}}
