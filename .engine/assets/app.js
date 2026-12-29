@@ -42,13 +42,15 @@ function showNote(k){
   if(n.book) h+='<div class="bk"></div>';
   if(n.cryptic) h+='<div class="cx"></div>';
   if(n.circle) h+='<div class="circ"></div>';
+  if(n.angle) h+='<div class="ang"></div>';
   if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
   if(n.book) setTimeout(startBooking);
   if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());
-  if(n.circle) setTimeout(circleGame);  // after the booking code below has loaded
+  if(n.circle) setTimeout(circleGame);
+  if(n.angle) setTimeout(angleGame);  // after the booking code below has loaded
 }
 function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
   const w=document.createElement('div');w.className='who';w.textContent='— '+(e.name||'anonymous')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
@@ -247,7 +249,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.hide'))document.que
 
 // "play a game": go to the first game not done yet; once everything is done, take turns
 function cxAllDone(){return CX.length&&CX.every((c,j)=>(JSON.parse(localStorage.getItem('cx-'+(j+1))||'{}')).done)}
-function nextGame(){const games=[['circle',()=>localStorage.getItem('circle-best')],...(CX.length?[['cryptic',cxAllDone]]:[])];
+function nextGame(){const games=[['circle',()=>localStorage.getItem('circle-best')],['angle',()=>localStorage.getItem('angle-best')],...(CX.length?[['cryptic',cxAllDone]]:[])];
   const open=games.find(g=>!g[1]());if(open)return open[0];
   const last=localStorage.getItem('last-game'),i=games.findIndex(g=>g[0]===last);return games[(i+1)%games.length][0]}
 function playAnother(){return `<p class="another"><a href="#game">play another game →</a></p>`}
@@ -283,4 +285,33 @@ function circleGame(){
   cv.addEventListener('mousedown',start);addEventListener('mousemove',move);addEventListener('mouseup',end);
   cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',end);
   size();addEventListener('resize',size);
+}
+
+// guess the angle: five rounds, type how many degrees between the two lines
+function angleGame(){
+  const box=note.querySelector('.ang');if(!box)return;localStorage.setItem('last-game','angle');
+  const best=localStorage.getItem('angle-best');let round=0,errs=[],cur;
+  box.innerHTML=`<p class="mute">five rounds. how many degrees between the two lines?${best!==null?` your best: off by ${(+best).toFixed(1)}° on average`:''}</p>
+    <div class="cv"><canvas></canvas></div>
+    <form class="ag"><input type="number" inputmode="numeric" min="0" max="360" placeholder="degrees" required><button>guess</button><span class="mute rd"></span></form><div class="after"></div>`;
+  const wrap=box.querySelector('.cv'),cv=wrap.querySelector('canvas'),x=cv.getContext('2d'),f=box.querySelector('form'),inp=f.querySelector('input'),rd=f.querySelector('.rd'),after=box.querySelector('.after');
+  const dpr=devicePixelRatio||1;let W,H;
+  function size(){W=wrap.clientWidth;H=Math.min(W*0.7,window.innerHeight*0.5);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);draw()}
+  function line(a,len,col,w){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(W/2,H/2);x.lineTo(W/2+len*Math.cos(a),H/2-len*Math.sin(a));x.stroke()}
+  function draw(guess){if(!cur)return;x.clearRect(0,0,W,H);const L=Math.min(W,H)*0.42,r=cur.rot*Math.PI/180;
+    line(r,L,'#ededea',3);line(r+cur.a*Math.PI/180,L,'#ededea',3);
+    if(guess!=null){line(r+guess*Math.PI/180,L*0.92,'#6f7bff',2);x.strokeStyle='rgba(237,237,234,.35)';x.lineWidth=1;x.beginPath();x.arc(W/2,H/2,L*0.22,-r,-(r+cur.a*Math.PI/180),true);x.stroke()}
+    x.fillStyle='#ededea';x.beginPath();x.arc(W/2,H/2,3,0,7);x.fill()}
+  function next(){round++;cur={a:5+Math.floor(Math.random()*171),rot:Math.floor(Math.random()*360)};rd.textContent=`round ${round} of 5`;inp.value='';inp.disabled=false;f.querySelector('button').textContent='guess';draw();if(!phone())inp.focus()}
+  f.onsubmit=e=>{e.preventDefault();
+    if(inp.disabled){if(round<5)return next();return}
+    const g=+inp.value;if(isNaN(g))return;const err=Math.abs(g-cur.a);errs.push(err);inp.disabled=true;draw(g);
+    rd.textContent=`it was ${cur.a}°. off by ${err}°.`;
+    if(round<5){f.querySelector('button').textContent='next →';f.querySelector('button').focus()}
+    else{const avg=errs.reduce((a,b)=>a+b,0)/errs.length,nb=best===null||avg<+best;if(nb)localStorage.setItem('angle-best',avg.toFixed(1));
+      f.querySelector('button').style.display='none';
+      const word=avg<=2?'a protractor in human form.':avg<=5?'sharp eye.':avg<=10?'pretty good.':avg<=20?'not bad.':'geometry is hard.';
+      after.innerHTML=`<p>off by ${avg.toFixed(1)}° on average. ${word}${nb&&best!==null?' new best.':''} <a class="again">play again</a></p>${playAnother()}`;
+      after.querySelector('.again').onclick=ev=>{ev.preventDefault();angleGame()}}};
+  size();addEventListener('resize',size);next();
 }
