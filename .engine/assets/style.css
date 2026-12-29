@@ -161,7 +161,11 @@ body[data-v=cryptic] #v-cryptic{display:block}
 @media (max-width:760px){.cl{width:30px;height:36px;font-size:17px}}
 /* "here" drops down a list of links */
 .letter .hide.shown ul.more{display:block}
-.drop{list-style:none;margin:-4px 0 12px 1.2em;padding-left:12px;border-left:1.5px solid var(--blue)}.drop li{padding:2px 0}
+.letter .hide{position:relative;display:inline-block}
+.letter .hide p{display:inline-block}
+.drop{list-style:none;position:absolute;z-index:3;left:100%;top:0;white-space:nowrap;padding-left:14px;margin:0}
+.drop li{display:inline}.drop li+li:before{content:" · ";color:var(--mute)}
+@media (max-width:760px){.drop{left:0;top:24px;white-space:normal;background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 40%,transparent);padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.5)}.drop li{display:block;padding:3px 0}.drop li+li:before{content:none}}
 /* cryptic on the black side */
 .note .cx{max-width:34em}.note .cx .lead{font-size:22px}
 .cxall a{text-decoration:none;color:var(--mute);margin-right:8px;display:inline-block;min-width:1.4em;text-align:center}

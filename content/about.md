@@ -20,8 +20,8 @@ find me: you can also find me [here](#elsewhere).
 elsewhere: [instagram](https://www.instagram.com/wabberjocky/)
 elsewhere: [substack](https://wabberjocky.substack.com)
 elsewhere: youtube
-elsewhere: are.na
-elsewhere: linkedin
+elsewhere: [are.na](https://www.are.na/wabber-jocky)
+elsewhere: [linkedin](https://www.linkedin.com/in/wabberjocky/)
 guestbook line: solve a [cryptic](#cryptic) or sign the [guestbook](#guestbook) before you leave :)
 
 signoff: godspeed,

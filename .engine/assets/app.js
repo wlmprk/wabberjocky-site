@@ -240,3 +240,4 @@ function cryptic(n){
   box.querySelectorAll('.cxbtn a').forEach(x=>x.onclick=e=>{e.preventDefault();act(x.dataset.a)});
   if(st.done)finish(st.won);else{const f=ins.find(x=>!x.value&&!x.readOnly);f&&!phone()&&f.focus()}
 }
+document.addEventListener('click',e=>{if(!e.target.closest('.hide'))document.querySelectorAll('.letter .hide.shown').forEach(h=>h.classList.remove('shown'))});
