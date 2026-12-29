@@ -171,3 +171,9 @@ body[data-v=cryptic] #v-cryptic{display:block}
 .cxall a{text-decoration:none;color:var(--mute);margin-right:8px;display:inline-block;min-width:1.4em;text-align:center}
 .cxall a.done{color:var(--ink)}.cxall a.on{text-decoration:underline;text-decoration-color:var(--blue);color:var(--ink)}
 iframe.gcal{width:100%;height:640px;border:0;background:#fff;margin-top:10px}
+/* draw a perfect circle */
+.circ .cv{position:relative;margin-top:12px;border:1px solid #1f1f1f;touch-action:none;user-select:none}
+.circ canvas{display:block;width:100%;cursor:crosshair}
+.circ .score{position:absolute;left:0;right:0;top:18px;text-align:center;font-size:30px;pointer-events:none;color:var(--ink);opacity:.9}
+.circ .score.big{font-size:46px}
+.circ .after{margin-top:14px}.another{margin-top:6px}

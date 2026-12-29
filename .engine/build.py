@@ -224,6 +224,8 @@ for l in lists:
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
 NOTES["cryptic"] = {"sec": "about", "lead": "cryptic.", "cryptic": True}
+NOTES["game"] = {"sec": "about", "lead": "", "game": True}
+NOTES["circle"] = {"sec": "about", "lead": "draw a perfect circle.", "circle": True}
 
 # ---------- page ----------
 

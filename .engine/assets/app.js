@@ -31,7 +31,7 @@ function hidePhoto(){view.classList.remove('open');left.classList.remove('dim');
 
 function showNote(k){
   hidePhoto(); const n=NOTES[k]; if(!n) return;
-  let h=`<a class="x" href="#">close ✕</a><div class="inner"><p class="lead">${n.lead}</p>`;
+  let h=`<a class="x" href="#">close ✕</a><div class="inner">${n.lead?`<p class="lead">${n.lead}</p>`:''}`;
   if(n.date) h+=`<p class="mute" style="margin:-16px 0 24px">${n.date}</p>`;
   if(n.video) h+='<div class="vid">▶ film plays here</div>';
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
@@ -41,12 +41,14 @@ function showNote(k){
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.book) h+='<div class="bk"></div>';
   if(n.cryptic) h+='<div class="cx"></div>';
+  if(n.circle) h+='<div class="circ"></div>';
   if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
   if(n.book) setTimeout(startBooking);
-  if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());  // after the booking code below has loaded
+  if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());
+  if(n.circle) setTimeout(circleGame);  // after the booking code below has loaded
 }
 function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
   const w=document.createElement('div');w.className='who';w.textContent='— '+(e.name||'anonymous')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
@@ -65,6 +67,7 @@ function route(){
   if(h.startsWith('photo/')) showPhoto(h.slice(6));
   else if(h.startsWith('pdf/')) showPdf(h.slice(4));
   else if(h.startsWith('cryptic/')) {showNote('cryptic');setTimeout(()=>cryptic(h.split('/')[1]))}
+  else if(h==='game') location.replace('#'+nextGame());
   else if(NOTES[h]) showNote(h);
   else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists'].includes(h)?h:'about')}
 }
@@ -198,7 +201,7 @@ function leaveOne(box){const f=document.createElement('form');f.className='slipf
 
 // cryptic: one clue at a time, like minute cryptic. letters in boxes, hints one by one, par like golf.
 function cryptic(n){
-  const box=note.querySelector('.cx');if(!box)return;
+  const box=note.querySelector('.cx');if(!box)return;localStorage.setItem('last-game','cryptic');
   if(!CX.length){box.innerHTML='<p>cryptic clues written by me. the first ones are coming soon.</p>';return}
   const ALL=CX.slice().reverse(), solved=j=>(JSON.parse(localStorage.getItem('cx-'+(j+1))||'{}')).done;  // no. 1 is the oldest
   let idx=n?Math.min(ALL.length,Math.max(1,parseInt(n,10)))-1:ALL.findIndex((x,j)=>!solved(j));if(idx<0)idx=0;
@@ -230,7 +233,7 @@ function cryptic(n){
     box.querySelector('.cxmsg').classList.toggle('win',won);
     const nx=(()=>{for(let k=1;k<=ALL.length;k++){const j=(idx+k)%ALL.length;if(!solved(j))return j+1}return null})();
     box.querySelector('.cxdone').innerHTML=(c.explanation?`<p class="b"><span class="mute">how it works:</span> ${c.explanation.replace(/[<>]/g,'')}</p>`:'')
-      +(nx?`<p><a href="#cryptic/${nx}">try another →</a></p>`:'<p class="mute">that\'s all of them for now. more soon.</p>');}
+      +(nx?`<p><a href="#cryptic/${nx}">try another cryptic →</a></p>`:'<p class="mute">that\'s all the cryptics for now. more soon.</p>')+playAnother();}
   function act(a){if(st.done&&a!=='hint')return;
     if(a==='check'){const g=ins.map(x=>x.value).join('');if(g.length<ans.length){box.querySelector('.cxmsg').textContent='fill in every box first.';return}
       if(g===ans)finish(true);else{box.querySelector('.cells').classList.remove('no');void box.offsetWidth;box.querySelector('.cells').classList.add('no');box.querySelector('.cxmsg').textContent='not quite.'}}
@@ -241,3 +244,43 @@ function cryptic(n){
   if(st.done)finish(st.won);else{const f=ins.find(x=>!x.value&&!x.readOnly);f&&!phone()&&f.focus()}
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.hide'))document.querySelectorAll('.letter .hide.shown').forEach(h=>h.classList.remove('shown'))});
+
+// "play a game": go to the first game not done yet; once everything is done, take turns
+function cxAllDone(){return CX.length&&CX.every((c,j)=>(JSON.parse(localStorage.getItem('cx-'+(j+1))||'{}')).done)}
+function nextGame(){const games=[['circle',()=>localStorage.getItem('circle-best')],...(CX.length?[['cryptic',cxAllDone]]:[])];
+  const open=games.find(g=>!g[1]());if(open)return open[0];
+  const last=localStorage.getItem('last-game'),i=games.findIndex(g=>g[0]===last);return games[(i+1)%games.length][0]}
+function playAnother(){return `<p class="another"><a href="#game">play another game →</a></p>`}
+
+// draw a perfect circle: score = how evenly every point sits from the center
+function circleGame(){
+  const box=note.querySelector('.circ');if(!box)return;localStorage.setItem('last-game','circle');
+  const best=+localStorage.getItem('circle-best')||0;
+  box.innerHTML=`<p class="mute">draw a circle around the dot in one stroke.${best?` your best: ${best.toFixed(1)}%`:''}</p><div class="cv"><canvas></canvas><div class="score"></div></div><div class="after"></div>`;
+  const wrap=box.querySelector('.cv'),cv=wrap.querySelector('canvas'),out=wrap.querySelector('.score'),after=box.querySelector('.after'),x=cv.getContext('2d');
+  const dpr=devicePixelRatio||1;let W,H,cx,cy,pts=[],drawing=false,doneDraw=false;
+  function size(){W=wrap.clientWidth;H=Math.min(W,window.innerHeight*0.62);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H/2;paint()}
+  function hue(err){return `hsl(${Math.max(0,120-err*600)},85%,58%)`}
+  function stats(){if(pts.length<8)return null;const r=pts.map(p=>Math.hypot(p.x-cx,p.y-cy)),m=r.reduce((a,b)=>a+b,0)/r.length;
+    const dev=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length)/m;let ang=0;
+    for(let i=1;i<pts.length;i++){let d=Math.atan2(pts[i].y-cy,pts[i].x-cx)-Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d}
+    return {m,dev,turn:Math.abs(ang)/(2*Math.PI),score:Math.max(0,100*(1-dev*4))}}
+  function paint(){x.clearRect(0,0,W,H);x.fillStyle='#ededea';x.beginPath();x.arc(cx,cy,3,0,7);x.fill();
+    const s=stats();x.lineWidth=4;x.lineCap='round';
+    for(let i=1;i<pts.length;i++){const r=Math.hypot(pts[i].x-cx,pts[i].y-cy);x.strokeStyle=s?hue(Math.abs(r-s.m)/s.m):'#ededea';x.beginPath();x.moveTo(pts[i-1].x,pts[i-1].y);x.lineTo(pts[i].x,pts[i].y);x.stroke()}
+    if(s&&!doneDraw)out.textContent=s.score.toFixed(1)+'%'}
+  function pos(e){const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
+  function start(e){e.preventDefault();pts=[pos(e)];drawing=true;doneDraw=false;out.textContent='';out.className='score';after.innerHTML='';paint()}
+  function move(e){if(!drawing)return;e.preventDefault();const p=pos(e),l=pts[pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>2){pts.push(p);paint();const s=stats();if(s&&s.turn>=1.02)end()}}
+  function end(){if(!drawing)return;drawing=false;doneDraw=true;const s=stats();
+    let msg;if(!s||s.m<30)msg='too small. draw a bigger circle.';else if(s.turn<0.9)msg='keep going all the way around.';else if(Math.hypot(pts[0].x-cx,pts[0].y-cy)<5)msg='start from the edge, not the dot.';
+    if(msg){out.textContent='';after.innerHTML=`<p class="mute">${msg} try again.</p>`;return}
+    const sc=s.score,nb=sc>best;if(nb)localStorage.setItem('circle-best',sc.toFixed(1));
+    out.textContent=sc.toFixed(1)+'%';out.className='score big';
+    const word=sc>=98?'unreal.':sc>=95?'almost perfect.':sc>=90?'very round.':sc>=80?'not bad.':sc>=65?'roundish.':'that’s an egg.';
+    after.innerHTML=`<p>${word}${nb&&best?' new best.':''} <a class="again">draw again</a></p>${playAnother()}`;
+    after.querySelector('.again').onclick=ev=>{ev.preventDefault();pts=[];out.textContent='';after.innerHTML='';paint()}}
+  cv.addEventListener('mousedown',start);addEventListener('mousemove',move);addEventListener('mouseup',end);
+  cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',end);
+  size();addEventListener('resize',size);
+}

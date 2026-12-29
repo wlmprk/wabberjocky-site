@@ -22,7 +22,7 @@ elsewhere: [substack](https://wabberjocky.substack.com)
 elsewhere: youtube
 elsewhere: [are.na](https://www.are.na/wabber-jocky)
 elsewhere: [linkedin](https://www.linkedin.com/in/wabberjocky/)
-guestbook line: solve a [cryptic](#cryptic) or sign the [guestbook](#guestbook) before you leave :)
+guestbook line: [play a game](#game) or sign the [guestbook](#guestbook) before you leave :)
 
 signoff: godspeed,
 name: will 건 park
