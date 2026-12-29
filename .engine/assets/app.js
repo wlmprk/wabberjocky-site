@@ -249,7 +249,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.hide'))document.que
 
 // "play a game": go to the first game not done yet; once everything is done, take turns
 function cxAllDone(){return CX.length&&CX.every((c,j)=>(JSON.parse(localStorage.getItem('cx-'+(j+1))||'{}')).done)}
-function nextGame(){const games=[['circle',()=>localStorage.getItem('circle-best')],['angle',()=>localStorage.getItem('angle-best')],...(CX.length?[['cryptic',cxAllDone]]:[])];
+function nextGame(){const games=[['circle',()=>localStorage.getItem('circle-best')],...(CX.length?[['cryptic',cxAllDone]]:[])];
   const open=games.find(g=>!g[1]());if(open)return open[0];
   const last=localStorage.getItem('last-game'),i=games.findIndex(g=>g[0]===last);return games[(i+1)%games.length][0]}
 function playAnother(){return `<p class="another"><a href="#game">play another game →</a></p>`}
@@ -279,8 +279,7 @@ function circleGame(){
     if(msg){out.textContent='';after.innerHTML=`<p class="mute">${msg} try again.</p>`;return}
     const sc=s.score,nb=sc>best;if(nb)localStorage.setItem('circle-best',sc.toFixed(1));
     out.textContent=sc.toFixed(1)+'%';out.className='score big';
-    const word=sc>=98?'unreal.':sc>=95?'almost perfect.':sc>=90?'very round.':sc>=80?'not bad.':sc>=65?'roundish.':'that’s an egg.';
-    after.innerHTML=`<p>${word}${nb&&best?' new best.':''} <a class="again">draw again</a></p>${playAnother()}`;
+    after.innerHTML=`<p><a class="again">draw again</a></p>${playAnother()}`;
     after.querySelector('.again').onclick=ev=>{ev.preventDefault();pts=[];out.textContent='';after.innerHTML='';paint()}}
   cv.addEventListener('mousedown',start);addEventListener('mousemove',move);addEventListener('mouseup',end);
   cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',end);
