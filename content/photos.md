@@ -10,8 +10,8 @@ The |400 after the name only sets how big it looks here in Obsidian.
 ---
 
 ![[img_6091.jpg|400]]
-place: 
-caption: 
+place: san francisco japantown
+caption: as soon as i took this photo, i remember seeing the old lady wink so i couldn't wait to get home and see it. this was the first photo i ever took that i thought was special
 
 ---
 
@@ -22,8 +22,8 @@ caption:
 ---
 
 ![[DSC02493.jpg|400]]
-place: 
-caption: 
+place: 96th street subway station, 1 train, nyc upper west side
+caption: transferring between the downtown 1 and 2 train
 
 ---
 
