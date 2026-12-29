@@ -89,9 +89,7 @@ body.photo .text>section{display:none!important}
 .wash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:50}.wash.on{opacity:1}
 
 /* the left half is a screen (black, lit); the right half is paper (written down) */
-.text{--bg:#f2f0ea;--ink:#1a1a1a;--mute:#8b877e;--blue:#1d2bff;background:var(--bg);color:var(--ink);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  box-shadow:inset 14px 0 18px -14px rgba(0,0,0,.45)}
+.text{background:var(--bg);color:var(--ink);border-left:1px solid #1f1f1f}  /* wabberjocky.co is all black; only /mise is white */
 .text .mark{color:var(--blue)}
 .letter p{margin-bottom:12px;max-width:30em}
 .letter .rows{margin:2px 0}
@@ -125,7 +123,7 @@ iframe.pdf{flex:1;width:100%;min-height:70vh;border:0;background:#fff}
 .feed p{margin-bottom:6px}.feed a.tag{color:var(--blue);text-decoration:none}.feed .pimg{width:100%;max-width:26em;display:block;margin:4px 0 8px}
 /* the random note */
 .rnd-box{margin:6px 0 4px}
-.slip{background:#fffdf7;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:14px 16px;margin:6px 0 8px;max-width:26em;transform:rotate(-.6deg)}
+.slip{background:#161616;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:14px 16px;margin:6px 0 8px;max-width:26em;transform:rotate(-.6deg)}
 .slipf{display:grid;gap:8px;max-width:26em;margin-top:6px}
 .slipf textarea,.slipf input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--mute);padding:6px 0;outline:none;resize:none;border-radius:0}
 .slipf textarea{height:44px}
