@@ -214,21 +214,16 @@ def build(out_root):
 {rows([("term", inline(settings.get("term", ""))), ("next", f"{nxt_no}, sunday {nxt.strftime('%b').lower()} {nxt.day}")])}
 <div class="gap"></div>
 {essay_list}
-</section>
-<section id="v-notes" class="panel"><p class="lead">short notes between essays. the same ones go to substack notes and linkedin.</p>{note_list}</section>
-<section id="v-syllabus" class="panel"><p class="lead">i write on a semester: one essay a week, a reading list, and rules i keep.</p>
-{rows([("term", inline(settings.get("term", ""))), ("rules", inline(settings.get("rules", "")))])}
-<div class="gap"></div>{week_rows}</section>'''
+</section>'''
 
-    empty = (f'<div class="inner empty"><p class="meta"><span class="n">{nxt_no}</span> · sunday {short(nxt)}</p>'
-             f'<p class="lead">the first essay is on its way.</p><p class="mute">it comes out on a sunday. leave your email on the right to get it in your inbox.</p></div>')
+    empty = ""  # the left side stays blank until an essay is opened
 
     lead_plain = re.sub(r"<[^>]+>", "", inline(settings.get("lead", "mise en place")))
     css = open(os.path.join(ENGINE, "assets", "mise.css"), encoding="utf-8").read()
     js = (open(os.path.join(ENGINE, "assets", "mise.js"), encoding="utf-8").read()
           .replace("__SUB__", json.dumps(sub)).replace("__ESSAYS__", json.dumps(data, ensure_ascii=False)).replace("__ORDER__", json.dumps(order))
           .replace("__EMPTY__", json.dumps(empty)).replace("__FORM__", json.dumps(form)))
-    nav = "".join(f'<a href="#{v}" data-v="{v}">{v}</a>' for v in ("essays", "notes", "syllabus"))
+    nav = "".join(f'<a href="#{v}" data-v="{v}">{v}</a>' for v in ("essays",))
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>mise en place</title><meta name="description" content="{html.escape(lead_plain)}">'
             f'<meta property="og:title" content="mise en place"><meta property="og:description" content="{html.escape(lead_plain)}">'

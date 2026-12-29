@@ -20,8 +20,8 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(E[h]){essay(h);view('essays');document.body.classList.add('reading');return}
   document.body.classList.remove('reading');
-  view(['notes','syllabus'].includes(h)?h:'essays');
-  if(!reader.innerHTML||!phone()){ORDER.length?essay(ORDER[0]):reader.innerHTML=EMPTY}
+  view('essays');
+  reader.innerHTML=EMPTY;document.querySelectorAll('.list a').forEach(a=>a.classList.remove('on'));  // blank until an essay is opened
 }
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button.copy'); if(!b) return;
