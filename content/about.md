@@ -4,6 +4,7 @@ The home page is a letter. Edit the text after each colon.
 Links look like [words](https://address). In a row, " | " starts a new line.
 - To open a photo on the left: [words](#photo/FILE.jpg)
 - To open a project or page on the left: [words](#mise), [words](#book), [words](#guestbook)
+- To open the gift shop: [words](#shop)
 Lines starting with # are notes to yourself and never show on the site.
 
 greeting: hi traveler,
@@ -22,7 +23,7 @@ elsewhere: [substack](https://wabberjocky.substack.com)
 elsewhere: youtube
 elsewhere: [are.na](https://www.are.na/wabber-jocky)
 elsewhere: [linkedin](https://www.linkedin.com/in/wabberjocky/)
-guestbook line: [play a game](#game) or sign the [guestbook](#guestbook) before you leave :)
+guestbook line: [solve a cryptic](#cryptic), leave a message in the [guestbook](#guestbook), or stop by the [gift shop](#shop) before you leave :)
 
 signoff: godspeed,
 name: will 건 park

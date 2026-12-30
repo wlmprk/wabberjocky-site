@@ -57,7 +57,7 @@ a.me{text-decoration:none}a.me:hover{color:inherit;text-decoration:underline;tex
 .gb button{grid-column:1/3;justify-self:start;font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
 
 .text>section{display:none}
-body[data-v=about] #v-about,body[data-v=projects] #v-projects,body[data-v=lists] #v-lists{display:block}
+body[data-v=about] #v-about,body[data-v=projects] #v-projects,body[data-v=lists] #v-lists,body[data-v=shop] #v-shop{display:block}
 body.photo .text>section{display:none!important}
 .panel.top{margin:12vh 0 auto}
 #v-projects .rows{grid-template-columns:10.5em 1fr;row-gap:8px}
@@ -183,3 +183,20 @@ iframe.gcal{width:100%;height:640px;border:0;background:#fff;margin-top:10px}
 .ag input{width:7em;font:inherit;font-size:20px;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--mute);padding:4px 0;outline:none;border-radius:0}
 .ag button{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer}
 .ang .after{margin-top:14px}
+
+/* gift shop: a shelf of price tags on the right, a paper object with a hang tag on the left */
+.shelf{list-style:none}.shelf li{border-top:1px solid color-mix(in srgb,var(--mute) 28%,transparent)}.shelf li:last-child{border-bottom:1px solid color-mix(in srgb,var(--mute) 28%,transparent)}
+.shelf a{display:flex;align-items:baseline;gap:10px;padding:11px 0;text-decoration:none}
+.shelf i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px);opacity:.6}
+.shelf .pr{font-variant-numeric:tabular-nums}.shelf a:hover .nm,.shelf a.on .nm{text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px}
+.obj{position:relative;width:200px;margin:8px 0 0 6px}.note{overflow-x:hidden}
+.paper{display:flex;flex-direction:column;width:200px;aspect-ratio:8.5/11;background:#f4f1e8;color:#1b1b1b;padding:20px 18px;box-shadow:0 18px 40px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.08) inset;
+  transform:rotate(-2.5deg);transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.obj:hover .paper{transform:rotate(-.5deg) translateY(-4px)}
+.paper .pk{font-size:11px;letter-spacing:.08em;color:#8d8a83}.paper .pt{font-size:21px;line-height:25px;margin-top:auto}.paper .pb{font-size:11px;color:#8d8a83;margin-top:6px}
+.htag{position:absolute;right:-34px;top:38px;transform:rotate(9deg);transform-origin:0 50%;animation:sway 4s ease-in-out infinite}
+.htag span{display:block;background:var(--blue);color:#fff;font-size:14px;padding:5px 12px 5px 18px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);position:relative}
+.htag span::before{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--bg)}
+.htag::before{content:"";position:absolute;left:-26px;top:50%;width:28px;border-top:1px solid var(--mute)}
+@keyframes sway{0%,100%{transform:rotate(9deg)}50%{transform:rotate(3deg)}}
+a.buy{font-size:18px}.sm{font-size:13px;margin-top:6px}

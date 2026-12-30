@@ -39,14 +39,17 @@ function showNote(k){
   if(n.html) h+=n.html;
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
+  if(n.item) h+=shopItem(n.item);
+  if(n.thanks) h+='<div class="ty"></div>';
   if(n.book) h+='<div class="bk"></div>';
   if(n.cryptic) h+='<div class="cx"></div>';
   if(n.circle) h+='<div class="circ"></div>';
   if(n.angle) h+='<div class="ang"></div>';
   if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
-  h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec}</a></p></div>`;
+  h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec=='shop'?'gift shop':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
+  if(n.thanks) setTimeout(orderStatus);
   if(n.book) setTimeout(startBooking);
   if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());
   if(n.circle) setTimeout(circleGame);
@@ -71,7 +74,7 @@ function route(){
   else if(h.startsWith('cryptic/')) {showNote('cryptic');setTimeout(()=>cryptic(h.split('/')[1]))}
   else if(h==='game') location.replace('#'+nextGame());
   else if(NOTES[h]) showNote(h);
-  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists'].includes(h)?h:'about')}
+  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists','shop'].includes(h)?h:'about')}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
@@ -92,6 +95,25 @@ document.addEventListener('keydown',e=>{
     if(e.key=='ArrowRight') location.hash='photo/'+P[(i+1)%P.length];
     if(e.key=='ArrowLeft') location.hash='photo/'+P[(i-1+P.length)%P.length];}
 });
+// gift shop: each thing is a paper object with a hang tag. buying goes to its stripe payment link;
+// stripe sends the buyer back to /?order=SESSION, and the guestbook worker hands over the file once stripe says it's paid.
+function shopItem(it){
+  const mail=`mailto:email@wabberjocky.co?subject=${encodeURIComponent('gift shop: '+it.name.replace(/&amp;/g,'&'))}&body=${encodeURIComponent("hi will, i'd like to buy your "+it.name.replace(/&amp;/g,'&')+' ($'+it.price+').')}`;
+  return `<div class="obj"><div class="paper"><span class="pk">${it.kind}</span><span class="pt">${it.name}</span><span class="pb">will 건 park</span></div><div class="htag"><span>$${it.price}</span></div></div>
+  <p class="lead" style="margin:34px 0 6px">${it.name}</p><p class="mute">${it.kind?it.kind+' · ':''}$${it.price}</p><div class="gap"></div>
+  ${it.blurb?`<p class="b">${it.blurb}</p>`:''}<div class="gap"></div>
+  ${it.buy?`<p><a class="buy" href="${it.buy}">buy it for $${it.price} →</a></p><p class="mute sm">secure checkout by stripe. the file is yours right after you pay.</p>`
+          :`<p><a class="buy" href="${mail}">ask to buy it →</a></p><p class="mute sm">checkout opens soon. for now, write and i'll send it over.</p>`}`;
+}
+const ORDER=new URLSearchParams(location.search).get('order');
+if(ORDER){NOTES.thanks={sec:'shop',lead:'thank you for shopping.',thanks:true};history.replaceState(null,'',location.pathname+'#thanks')}
+async function orderStatus(tries=0){const el=note.querySelector('.ty');if(!el||!ORDER)return;
+  try{const r=await fetch(GB+'/shop/order/'+encodeURIComponent(ORDER));const j=await r.json();
+    if(j.paid){el.innerHTML=`<p class="b">your ${j.name.replace(/[<>&"]/g,'')} is ready.</p><div class="gap"></div><p><a class="buy" href="${GB}/shop/download/${encodeURIComponent(ORDER)}">download the ${j.kind||'file'} ↓</a></p><p class="mute sm">save it somewhere safe. this link works ${j.left} more time${j.left==1?'':'s'} for 30 days. a receipt is in your email.</p>`;return}
+    if(j.error&&r.status!=404){el.innerHTML=`<p class="b">${j.error}</p>`;return}}catch(_){}
+  if(tries<20){el.innerHTML='<p class="mute">wrapping it up…</p>';setTimeout(()=>orderStatus(tries+1),1500);return}
+  el.innerHTML='<p class="b">your payment went through, but the file is taking a while. write to <a href="mailto:email@wabberjocky.co?subject=gift shop order">email@wabberjocky.co</a> and i\'ll send it right away.</p>'}
+
 addEventListener('hashchange',route); route();
 
 // links into /mise wash the page white before leaving, so the black site turns into the white one

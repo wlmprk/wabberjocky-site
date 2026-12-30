@@ -97,6 +97,21 @@ if os.path.exists(C("cryptics.md")):
                          "answer": re.sub(r"[^A-Za-z]", "", ans).upper(), "shape": re.sub(r"[A-Za-z]", "_", ans.upper()),
                          "definition": d.get("definition", ""), "hints": [v for k, v in f if k == "hint"], "explanation": d.get("explanation", "")})
 
+shop = []  # giftshop.md: "## name [id]" then price:, kind:, blurb:, buy:, hidden:
+shop_meta = {}
+if os.path.exists(C("giftshop.md")):
+    head, *chunks = re.split(r"^## ", open(C("giftshop.md"), encoding="utf-8").read(), flags=re.M)
+    shop_meta = dict(fields(l for l in head.splitlines() if not l.startswith("#")))
+    for chunk in chunks:
+        first, _, body = chunk.partition("\n")
+        m = re.match(r"(.+?)\s*\[(\w+)\]\s*$", first.strip())
+        d = dict(fields(l for l in body.splitlines() if not l.startswith("#")))
+        if not m or d.get("hidden", "").lower() in ("yes", "true", "y", "1"):
+            continue
+        price = re.sub(r"[^\d.]", "", d.get("price", "")) or "0"
+        price = f"{float(price):,.2f}".removesuffix(".00")
+        shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip()})
+
 LISTDIR = C("lists")
 list_images = set()
 
@@ -221,6 +236,10 @@ def list_note(l):
 for l in lists:
     NOTES[l["id"]] = {"sec": "lists", "lead": html.escape(l["title"]) + ".", "html": list_note(l)}
 
+for it in shop:
+    NOTES["shop/" + it["id"]] = {"sec": "shop", "lead": "", "item": {"name": html.escape(it["name"]), "price": it["price"], "kind": html.escape(it["kind"]),
+                                 "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else ""}}
+
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
 NOTES["cryptic"] = {"sec": "about", "lead": "cryptic.", "cryptic": True}
@@ -270,6 +289,10 @@ def views():
             f'<span class="l"><a data-note="{p["id"]}">{html.escape(p["name"])}</a></span><span>{inline(p["summary"])}</span>' for p in ps)
             + '</div><div class="gap"></div>') if ps else ""
     proj = plist("current") + plist("past")
+    tag = lambda it: f'<li><a data-note="shop/{it["id"]}"><span class="nm">{html.escape(it["name"])}</span><i></i><span class="pr">${it["price"]}</span></a></li>'
+    giftshop = (f'<p class="h">gift shop</p><p>{inline(shop_meta.get("intro", ""))}</p><div class="gap"></div>'
+                + '<ul class="shelf">' + "".join(tag(it) for it in shop) + '</ul><div class="gap"></div>'
+                + f'<p class="mute">{inline(shop_meta.get("outro", ""))}</p>') if shop else '<p class="mute">the gift shop opens soon.</p>'
     sig = a.get("signature photo", "").strip()
     name = html.escape(a.get("name", "")).replace("건", '<span class="k">건</span>')
     name = f'<a class="me" data-photo="{html.escape(sig)}">{name}</a>' if sig else name
@@ -290,6 +313,7 @@ def views():
     return f'''<section id="v-about" class="panel letter">{letter}</section>
 <section id="v-projects" class="panel top">{proj}</section>
 <section id="v-lists" class="panel top">{feed}</section>
+<section id="v-shop" class="panel top">{giftshop}</section>
 <div id="detail" class="panel"></div>'''
 
 def page():
@@ -301,7 +325,8 @@ def page():
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "page": about.get("booking page", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{v}</a>' for v in ("about", "projects", "lists"))
+    tabs = [("about", "about"), ("projects", "projects"), ("lists", "lists")] + [("shop", "gift shop")] * bool(shop)
+    nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{label}</a>' for v, label in tabs)
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
     desc = html.escape(f'{about.get("name","")}, {about.get("tagline","")}')
