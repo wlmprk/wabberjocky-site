@@ -15,16 +15,16 @@ outro: digital goods, sent the moment you pay. all sales final. thank you for sh
 price: 333
 kind: pdf
 blurb: my senior thesis in anthropology at columbia, start to finish.
-buy: 
+buy: https://buy.stripe.com/14A28sfxQ6n2asK44T5os00
 
 ## resume [resume]
 price: 222
 kind: pdf
 blurb: one page. everything i've done, in order.
-buy: 
+buy: https://buy.stripe.com/6oU6oI4Tch1GfN49pd5os01
 
 ## transcript [transcript]
 price: 888
 kind: pdf
 blurb: every class, every grade. the full record.
-buy: 
+buy: https://buy.stripe.com/4gM3cwclE7r658q0SH5os02

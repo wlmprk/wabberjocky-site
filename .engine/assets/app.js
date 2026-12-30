@@ -109,6 +109,7 @@ const ORDER=new URLSearchParams(location.search).get('order');
 if(ORDER){NOTES.thanks={sec:'shop',lead:'thank you for shopping.',thanks:true};history.replaceState(null,'',location.pathname+'#thanks')}
 async function orderStatus(tries=0){const el=note.querySelector('.ty');if(!el||!ORDER)return;
   try{const r=await fetch(GB+'/shop/order/'+encodeURIComponent(ORDER));const j=await r.json();
+    if(j.paid&&j.ready===false){el.innerHTML=`<p class="b">payment received. thank you.</p><p class="b">your ${j.name.replace(/[<>&"]/g,'')} is being wrapped by hand and will reach ${j.email?j.email.replace(/[<>&"]/g,''):'your inbox'} within a day. a receipt is already in your email.</p>`;return}
     if(j.paid){el.innerHTML=`<p class="b">your ${j.name.replace(/[<>&"]/g,'')} is ready.</p><div class="gap"></div><p><a class="buy" href="${GB}/shop/download/${encodeURIComponent(ORDER)}">download the ${j.kind||'file'} ↓</a></p><p class="mute sm">save it somewhere safe. this link works ${j.left} more time${j.left==1?'':'s'} for 30 days. a receipt is in your email.</p>`;return}
     if(j.error&&r.status!=404){el.innerHTML=`<p class="b">${j.error}</p>`;return}}catch(_){}
   if(tries<20){el.innerHTML='<p class="mute">wrapping it up…</p>';setTimeout(()=>orderStatus(tries+1),1500);return}

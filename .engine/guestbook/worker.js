@@ -114,7 +114,11 @@ export default {
       if (!o) return json(req, { paid: false }, 404);
       const item = (await env.GUESTBOOK.get("item:" + o.item, "json")) || { name: o.item, kind: "file" };
       const expired = Date.now() > o.until || o.left <= 0;
-      if (sh[1] === "order") return json(req, expired ? { error: "this download link has expired. write to email@wabberjocky.co and i'll send a fresh one." } : { paid: true, name: item.name, kind: item.kind, left: o.left });
+      if (sh[1] === "order") {
+        if (expired) return json(req, { error: "this download link has expired. write to email@wabberjocky.co and i'll send a fresh one." });
+        const ready = !!(await env.GUESTBOOK.list({ prefix: "file:" + o.item, limit: 1 })).keys.find(k => k.name === "file:" + o.item);
+        return json(req, { paid: true, ready, name: item.name, kind: item.kind, left: o.left, email: o.email });
+      }
       if (expired) return new Response("this download link has expired. write to email@wabberjocky.co for a fresh one.", { status: 410 });
       const file = await env.GUESTBOOK.get("file:" + o.item, "arrayBuffer");
       if (!file) return new Response("the file isn't uploaded yet. write to email@wabberjocky.co and it'll come by email.", { status: 503 });
