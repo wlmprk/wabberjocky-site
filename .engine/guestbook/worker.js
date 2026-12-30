@@ -2,18 +2,54 @@
 // GET  /entries        -> newest 200 entries
 // POST /sign           -> {name, from, note, website}  (website is a honeypot; bots fill it)
 // DELETE /entries/:id  -> remove one entry; needs header x-admin = ADMIN_KEY secret
+// GET  /captions       -> photo captions written in the caption game {file: {place, cap, at}}
+// PUT  /captions       -> {file, place, cap}; needs x-admin
+// POST /captions/clear -> {files: [...]}; needs x-admin (the site's build calls this once they're saved into photos.md)
+// gift shop (stripe payment links send buyers back to wabberjocky.co/?order={CHECKOUT_SESSION_ID}):
+// POST /shop/webhook        -> stripe calls this when a checkout is paid; signed with STRIPE_WEBHOOK_SECRET
+// GET  /shop/order/:session -> {paid, name, kind, left} once paid
+// GET  /shop/download/:session -> the file; 5 downloads within 30 days
+// KV: "plink:<payment link id>" -> item id; "item:<id>" -> {name, kind, file, type}; "file:<id>" -> the bytes; "o:<session>" -> order
 const ORIGINS = ["https://wabberjocky.co", "https://www.wabberjocky.co", "https://wlmprk.github.io"];
 
 function cors(req) {
   const o = req.headers.get("origin") || "";
   return {
     "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0],
-    "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+    "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
     "access-control-allow-headers": "content-type,x-admin",
   };
 }
 const json = (req, body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...cors(req) } });
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function stripeSigned(req, body, secret) {
+  const h = Object.fromEntries((req.headers.get("stripe-signature") || "").split(",").map(x => x.split("=")).filter(x => x.length == 2 && x[0] != "v1"));
+  const sigs = (req.headers.get("stripe-signature") || "").split(",").filter(x => x.startsWith("v1=")).map(x => x.slice(3));
+  if (!h.t || !sigs.length || Math.abs(Date.now() / 1000 - Number(h.t)) > 600) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mine = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(h.t + "." + body)));
+  return sigs.includes(mine);
+}
+async function recordOrder(env, s) {  // s = a stripe checkout session
+  if (!s || s.payment_status !== "paid" || !s.payment_link) return null;
+  const item = await env.GUESTBOOK.get("plink:" + s.payment_link);
+  if (!item) return null;
+  const old = await env.GUESTBOOK.get("o:" + s.id, "json");
+  if (old) return old;
+  const o = { item, left: 5, until: Date.now() + 30 * 864e5, email: (s.customer_details || {}).email || "", at: new Date().toISOString() };
+  await env.GUESTBOOK.put("o:" + s.id, JSON.stringify(o), { expirationTtl: 400 * 86400 });
+  return o;
+}
+async function findOrder(env, id) {
+  if (!/^cs_(live|test)_\w{10,200}$/.test(id)) return null;
+  let o = await env.GUESTBOOK.get("o:" + id, "json");
+  if (!o && env.STRIPE_KEY) {  // the webhook may still be on its way; ask stripe directly
+    const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + id, { headers: { authorization: "Bearer " + env.STRIPE_KEY } });
+    if (r.ok) o = await recordOrder(env, await r.json());
+  }
+  return o;
+}
 const clean = (s, n) => String(s || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 export default {
@@ -40,6 +76,51 @@ export default {
       const entry = { id, name: clean(b.name, 40) || "anonymous", from: clean(b.from, 40), note, at: new Date(t).toISOString() };
       await env.GUESTBOOK.put("e:" + id, JSON.stringify(entry));
       return json(req, entry);
+    }
+
+    const admin = env.ADMIN_KEY && req.headers.get("x-admin") === env.ADMIN_KEY;
+    if (req.method === "GET" && url.pathname === "/captions") {
+      const list = await env.GUESTBOOK.list({ prefix: "c:", limit: 1000 });
+      const out = {};
+      await Promise.all(list.keys.map(async k => { const v = await env.GUESTBOOK.get(k.name, "json"); if (v) out[k.name.slice(2)] = v; }));
+      return json(req, out);
+    }
+    if (req.method === "PUT" && url.pathname === "/captions") {
+      if (!admin) return json(req, { error: "no" }, 403);
+      let b; try { b = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
+      const file = clean(b.file, 120);
+      if (!/^[\w.\- ]+\.(jpe?g|png)$/i.test(file)) return json(req, { error: "bad file" }, 400);
+      const v = { place: clean(b.place, 120), cap: clean(b.cap, 600), at: new Date().toISOString() };
+      await env.GUESTBOOK.put("c:" + file, JSON.stringify(v));
+      return json(req, { ok: true, file, ...v });
+    }
+    if (req.method === "POST" && url.pathname === "/captions/clear") {
+      if (!admin) return json(req, { error: "no" }, 403);
+      let b; try { b = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
+      await Promise.all((b.files || []).slice(0, 1000).map(f => env.GUESTBOOK.delete("c:" + clean(f, 120))));
+      return json(req, { ok: true });
+    }
+
+    if (req.method === "POST" && url.pathname === "/shop/webhook") {
+      const body = await req.text();
+      if (!env.STRIPE_WEBHOOK_SECRET || !(await stripeSigned(req, body, env.STRIPE_WEBHOOK_SECRET))) return json(req, { error: "bad signature" }, 400);
+      const ev = JSON.parse(body);
+      if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(ev.type)) await recordOrder(env, ev.data.object);
+      return json(req, { received: true });
+    }
+    const sh = url.pathname.match(/^\/shop\/(order|download)\/([\w]+)$/);
+    if (req.method === "GET" && sh) {
+      const o = await findOrder(env, sh[2]);
+      if (!o) return json(req, { paid: false }, 404);
+      const item = (await env.GUESTBOOK.get("item:" + o.item, "json")) || { name: o.item, kind: "file" };
+      const expired = Date.now() > o.until || o.left <= 0;
+      if (sh[1] === "order") return json(req, expired ? { error: "this download link has expired. write to email@wabberjocky.co and i'll send a fresh one." } : { paid: true, name: item.name, kind: item.kind, left: o.left });
+      if (expired) return new Response("this download link has expired. write to email@wabberjocky.co for a fresh one.", { status: 410 });
+      const file = await env.GUESTBOOK.get("file:" + o.item, "arrayBuffer");
+      if (!file) return new Response("the file isn't uploaded yet. write to email@wabberjocky.co and it'll come by email.", { status: 503 });
+      o.left -= 1;
+      await env.GUESTBOOK.put("o:" + sh[2], JSON.stringify(o), { expirationTtl: 400 * 86400 });
+      return new Response(file, { headers: { "content-type": item.type || "application/pdf", "content-disposition": `attachment; filename="${item.file || o.item + ".pdf"}"`, "cache-control": "no-store" } });
     }
 
     const m = url.pathname.match(/^\/entries\/([\w]+)$/);
