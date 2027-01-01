@@ -121,11 +121,23 @@ def substack_posts():
     """Published posts from the substack's public feed (empty if it's private or offline)."""
     import urllib.request, email.utils, xml.etree.ElementTree as ET
     sub = fields(os.path.join(SRC, "settings.md"))[0].get("substack", "https://wabberjocky.substack.com").rstrip("/")
-    try:
-        req = urllib.request.Request(sub + "/feed", headers={"User-Agent": "wabberjocky.co"})
-        root = ET.fromstring(urllib.request.urlopen(req, timeout=20).read())
-    except Exception as err:
-        print("mise: substack feed not available:", err)
+    snap = os.path.join(SRC, "substack-feed.xml")  # last good copy; substack sometimes blocks github's servers
+    root = None
+    for url in (sub + "/feed", "https://wabberjocky-guestbook.wabberjocky-guestbook.workers.dev/feed"):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; wabberjocky.co)"})
+            raw = urllib.request.urlopen(req, timeout=20).read()
+            root = ET.fromstring(raw)
+            if len(list(root.iter("item"))):
+                open(snap, "wb").write(raw)
+                break
+        except Exception as err:
+            print("mise: feed not available from", url, err)
+            root = None
+    if root is None and os.path.exists(snap):
+        print("mise: using the saved copy of the substack feed")
+        root = ET.parse(snap).getroot()
+    if root is None:
         return []
     ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
     posts = []

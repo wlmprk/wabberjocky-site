@@ -102,6 +102,10 @@ export default {
       return json(req, { ok: true });
     }
 
+    if (req.method === "GET" && url.pathname === "/feed") {  // the substack feed, for the site's build (substack blocks github's servers)
+      const r = await fetch("https://wabberjocky.substack.com/feed", { headers: { "user-agent": "Mozilla/5.0 (compatible; wabberjocky.co)" }, cf: { cacheTtl: 900 } });
+      return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/rss+xml; charset=utf-8", ...cors(req) } });
+    }
     if (req.method === "POST" && url.pathname === "/subscribe") {
       let b; try { b = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
       const email = clean(b.email, 200).toLowerCase();
