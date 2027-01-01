@@ -57,7 +57,7 @@ a.me{text-decoration:none}a.me:hover{color:inherit;text-decoration:underline;tex
 .gb button{grid-column:1/3;justify-self:start;font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
 
 .text>section{display:none}
-body[data-v=about] #v-about,body[data-v=projects] #v-projects,body[data-v=lists] #v-lists,body[data-v=shop] #v-shop{display:block}
+body[data-v=about] #v-about,body[data-v=projects] #v-projects,body[data-v=lists] #v-lists,body[data-v=shop] #v-shop,body[data-v=blog] #v-blog{display:block}
 body.photo .text>section{display:none!important}
 .panel.top{margin:12vh 0 auto}
 #v-projects .rows{grid-template-columns:10.5em 1fr;row-gap:8px}
@@ -200,3 +200,24 @@ iframe.gcal{width:100%;height:640px;border:0;background:#fff;margin-top:10px}
 .htag::before{content:"";position:absolute;left:-26px;top:50%;width:28px;border-top:1px solid var(--mute)}
 @keyframes sway{0%,100%{transform:rotate(9deg)}50%{transform:rotate(3deg)}}
 a.buy{font-size:18px}.sm{font-size:13px;margin-top:6px}
+
+/* blog: a wall of essay covers on the left (madqh-style, no captions), a numbered index on the right */
+.bwall{display:none;height:100%;overflow-y:auto;grid-template-columns:repeat(3,1fr);gap:1px;align-content:start;scrollbar-width:none}
+body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
+.bwall a{display:block;aspect-ratio:3/2;overflow:hidden;background:#151515;text-decoration:none;transition:opacity .3s}
+.bwall img{width:100%;height:100%;object-fit:cover;display:block}
+.bwall span{display:flex;height:100%;align-items:flex-end;padding:12px;color:var(--mute);font-size:13px}
+.bwall.hov a{opacity:.25}.bwall.hov a.hot{opacity:1}
+.bl{list-style:none}.bl a{display:grid;grid-template-columns:2.6em 1fr auto;gap:10px;padding:5px 0;text-decoration:none}
+.bl .bn,.bl .bd{color:var(--mute);font-variant-numeric:tabular-nums}.bl a:hover .bt,.bl a.hot .bt,.bl a.on .bt{color:var(--blue)}
+.subf{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;max-width:30em}
+.subf input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--mute);padding:6px 0;outline:none;flex:1;min-width:12em}
+.subf button{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
+.subf .submsg{flex-basis:100%;font-size:13px}
+.ess{max-width:34em;font-size:16px;line-height:25px}.ess p{margin:0 0 16px}.ess h1,.ess h2,.ess h3,.ess h4{font-size:18px;font-weight:normal;margin:28px 0 12px}
+.ess img{max-width:100%;height:auto;display:block}.ess figure,.ess .captioned-image-container{margin:22px 0}.ess figcaption{color:var(--mute);font-size:13px;margin-top:6px}
+.ess blockquote{border-left:1px solid var(--mute);padding-left:16px;color:var(--mute);margin:0 0 16px}.ess ul,.ess ol{margin:0 0 16px 1.2em}
+.ess hr{border:0;border-top:1px solid color-mix(in srgb,var(--mute) 30%,transparent);margin:28px 0}
+.ess svg,.ess button,.ess .image-link-expand,.ess .button-wrapper,.ess .subscription-widget-wrap{display:none}
+.ess a{word-break:break-word}.ess iframe{max-width:100%}
+@media (max-width:760px){.bwall{grid-template-columns:repeat(2,1fr);height:auto}}

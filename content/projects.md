@@ -1,7 +1,7 @@
 # projects
 
 This is your resume. Projects sit under "# current" or "# past".
-Each project starts with "## " then a short id in brackets (used in links like #mise).
+Each project starts with "## " then a short id in brackets (used in links like #aa).
 "summary" shows in the list. "lead" is the first sentence on its page.
 Every other "label: text" line becomes a row on its page.
 For a magazine issue or any PDF: drag the PDF into the pdfs folder, then add a line
@@ -9,11 +9,6 @@ For a magazine issue or any PDF: drag the PDF into the pdfs folder, then add a l
 and add "| president" at the end to mark it in blue.
 
 # current
-
-## will’s blog [mise]
-summary: writing on the art and work of bringing people together
-lead: will’s blog is where i write on the art and work of bringing people together.
-read: [the essays](/mise/), or by email [on substack](https://wabberjocky.substack.com)
 
 ## applied anthropology [aa]
 summary: an independent practice for consulting, special projects and patronage systems research

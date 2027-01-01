@@ -9,6 +9,7 @@
 // POST /shop/webhook        -> stripe calls this when a checkout is paid; signed with STRIPE_WEBHOOK_SECRET
 // GET  /shop/order/:session -> {paid, name, kind, left} once paid
 // GET  /shop/download/:session -> the file; 5 downloads within 30 days
+// POST /subscribe {email}  -> keeps a copy of blog signups ("s:<email>"); GET /subscribers needs x-admin
 // KV: "plink:<payment link id>" -> item id; "item:<id>" -> {name, kind, file, type}; "file:<id>" -> the bytes; "o:<session>" -> order
 const ORIGINS = ["https://wabberjocky.co", "https://www.wabberjocky.co", "https://wlmprk.github.io"];
 
@@ -101,6 +102,21 @@ export default {
       return json(req, { ok: true });
     }
 
+    if (req.method === "POST" && url.pathname === "/subscribe") {
+      let b; try { b = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
+      const email = clean(b.email, 200).toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(req, { error: "bad email" }, 400);
+      const ip = req.headers.get("cf-connecting-ip") || "x";
+      if (await env.GUESTBOOK.get("srate:" + ip)) return json(req, { ok: true });
+      await env.GUESTBOOK.put("srate:" + ip, "1", { expirationTtl: 60 });
+      if (!(await env.GUESTBOOK.get("s:" + email))) await env.GUESTBOOK.put("s:" + email, JSON.stringify({ email, at: new Date().toISOString() }));
+      return json(req, { ok: true });
+    }
+    if (req.method === "GET" && url.pathname === "/subscribers") {
+      if (!admin) return json(req, { error: "no" }, 403);
+      const list = await env.GUESTBOOK.list({ prefix: "s:", limit: 1000 });
+      return json(req, list.keys.map(k => k.name.slice(2)));
+    }
     if (req.method === "POST" && url.pathname === "/shop/webhook") {
       const body = await req.text();
       if (!env.STRIPE_WEBHOOK_SECRET || !(await stripeSigned(req, body, env.STRIPE_WEBHOOK_SECRET))) return json(req, { error: "bad signature" }, 400);

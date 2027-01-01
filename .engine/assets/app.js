@@ -2,7 +2,7 @@ const P=__PHOTOS__, META=__META__, NOTES=__NOTES__, CX=__CRYPTICS__;
 const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
-const GB=__GUESTBOOK__, CAL=__CAL__;
+const GB=__GUESTBOOK__, CAL=__CAL__, SUB=__SUB__;
 let lastThumb=null;
 function cap(f){const m=META[f]||{};return m.cap||''}
 function setActive(k){document.querySelectorAll('.text [data-note]').forEach(a=>a.classList.toggle('on',a.dataset.note==k))}
@@ -40,6 +40,8 @@ function showNote(k){
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.item) h+=shopItem(n.item);
+  if(n.essay) h+=`<p class="lead" style="margin-bottom:6px">${n.essay.title}</p><p class="mute">${n.essay.no} · ${n.essay.date} · ${n.essay.min} min</p><div class="gap"></div><div class="ess"><p class="mute">opening…</p></div>
+    <div class="gap"></div><p class="mute sm">${n.essay.link?`<a href="${n.essay.link}" target="_blank" rel="noopener">read it on substack ↗</a> · `:''}get the next one by email:</p><form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email"><button>subscribe</button><span class="submsg mute"></span></form>`;
   if(n.thanks) h+='<div class="ty"></div>';
   if(n.book) h+='<div class="bk"></div>';
   if(n.cryptic) h+='<div class="cx"></div>';
@@ -50,6 +52,7 @@ function showNote(k){
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
   if(n.thanks) setTimeout(orderStatus);
+  if(n.essay) fetch('blog/'+n.essay.no+'.json').then(r=>r.json()).then(j=>{const el=note.querySelector('.ess');if(el)el.innerHTML=j.body}).catch(()=>{const el=note.querySelector('.ess');if(el)el.innerHTML=`<p class="b">this one didn't load. <a href="${n.essay.link||SUB}" target="_blank" rel="noopener">read it on substack ↗</a></p>`});
   if(n.book) setTimeout(startBooking);
   if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());
   if(n.circle) setTimeout(circleGame);
@@ -74,7 +77,7 @@ function route(){
   else if(h.startsWith('cryptic/')) {showNote('cryptic');setTimeout(()=>cryptic(h.split('/')[1]))}
   else if(h==='game') location.replace('#'+nextGame());
   else if(NOTES[h]) showNote(h);
-  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists','shop'].includes(h)?h:'about')}
+  else {hidePhoto(); note.classList.remove('open'); setActive(null); setView(['projects','lists','shop','blog'].includes(h)?h:'about')}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-photo],[data-note]'); if(!t) return; e.preventDefault();
@@ -114,6 +117,17 @@ async function orderStatus(tries=0){const el=note.querySelector('.ty');if(!el||!
     if(j.error&&r.status!=404){el.innerHTML=`<p class="b">${j.error}</p>`;return}}catch(_){}
   if(tries<20){el.innerHTML='<p class="mute">wrapping it up…</p>';setTimeout(()=>orderStatus(tries+1),1500);return}
   el.innerHTML='<p class="b">your payment went through, but the file is taking a while. write to <a href="mailto:email@wabberjocky.co?subject=gift shop order">email@wabberjocky.co</a> and i\'ll send it right away.</p>'}
+
+// blog: covers on the left light up with their row on the right, and the other way round
+document.addEventListener('mouseover',e=>{const a=e.target.closest('.bwall a,.bl a');const no=a&&(a.dataset.no||(a.dataset.note||'').split('/')[1]);
+  document.querySelectorAll('.bwall a,.bl a').forEach(x=>x.classList.toggle('hot',!!no&&(x.dataset.no||(x.dataset.note||'').split('/')[1])==no));
+  document.querySelector('.bwall')?.classList.toggle('hov',!!no)});
+// subscribe: keep a copy of the address, then open substack with it filled in (substack only takes signups on its own page)
+document.addEventListener('submit',e=>{const f=e.target.closest('.subf');if(!f)return;e.preventDefault();
+  const email=f.email.value.trim(),msg=f.querySelector('.submsg');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='check that email';return}
+  window.open(SUB+'/subscribe?email='+encodeURIComponent(email)+'&utm_source=wabberjocky.co','_blank','noopener');
+  fetch(GB+'/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})}).catch(()=>{});
+  msg.textContent='almost there: press subscribe on the substack tab that just opened.';f.reset()});
 
 addEventListener('hashchange',route); route();
 

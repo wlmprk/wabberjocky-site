@@ -140,7 +140,8 @@ def substack_posts():
             d = datetime.date.today()
         if title:
             posts.append({"props": {"title": title, "summary": html.unescape((it.findtext("description") or "").strip())},
-                          "html": body, "link": it.findtext("link") or sub, "date": d, "fn": "~" + title})
+                          "html": body, "link": it.findtext("link") or sub, "date": d, "fn": "~" + title,
+                          "cover": (it.find("enclosure").get("url") if it.find("enclosure") is not None else "")})
     return posts
 
 def notes():

@@ -112,6 +112,27 @@ if os.path.exists(C("giftshop.md")):
         price = f"{float(price):,.2f}".removesuffix(".00")
         shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip()})
 
+# ---------- the blog (essays from content/mise and the substack feed) ----------
+import sys
+sys.path.insert(0, ENGINE)
+import mise as _mise
+blog_settings = _mise.fields(C("mise", "settings.md"))[0]
+SUB = blog_settings.get("substack", "https://wabberjocky.substack.com").rstrip("/")
+blog = []
+for e in reversed(_mise.essays()):  # newest first
+    p = e["props"]
+    if "html" in e:  # from substack: drop its own buttons and widgets
+        body = re.sub(r'(?is)<div class="(?:subscription-widget-wrap|button-wrapper|image-link-expand|captioned-button-wrap)[^"]*".*?</div>', "", e["html"])
+        cover = e.get("cover", "")
+    else:
+        imgs = set()
+        body = "".join(_mise.blocks(e["body"], imgs, absolute=True))
+        first = re.search(r'<img src="([^"]+)"', body)
+        cover = first.group(1) if first else ""
+    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    blog.append({"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _mise.short(e["date"]),
+                 "min": max(1, round(words / 230)), "cover": cover, "link": e.get("link", ""), "body": body})
+
 LISTDIR = C("lists")
 list_images = set()
 
@@ -240,6 +261,9 @@ for it in shop:
     NOTES["shop/" + it["id"]] = {"sec": "shop", "lead": "", "item": {"name": html.escape(it["name"]), "price": it["price"], "kind": html.escape(it["kind"]),
                                  "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else ""}}
 
+for b in blog:
+    NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "min", "link")}}
+
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
 NOTES["cryptic"] = {"sec": "about", "lead": "cryptic.", "cryptic": True}
@@ -289,6 +313,13 @@ def views():
             f'<span class="l"><a data-note="{p["id"]}">{html.escape(p["name"])}</a></span><span>{inline(p["summary"])}</span>' for p in ps)
             + '</div><div class="gap"></div>') if ps else ""
     proj = plist("current") + plist("past")
+    sub_form = ('<form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email">'
+                '<button>subscribe</button><span class="submsg mute"></span></form>')
+    blogview = (f'<p>{_mise.inline(blog_settings.get("lead", "will’s blog."))}</p><div class="gap"></div>{sub_form}'
+                '<p class="mute sm">free, by email, sunday mornings. sent through substack.</p><div class="gap"></div><div class="gap"></div>'
+                '<ol class="bl">' + "".join(f'<li><a data-note="blog/{b["no"]}"><span class="bn">{b["no"]}</span><span class="bt">{b["title"]}</span>'
+                f'<span class="bd">{b["date"]}</span></a></li>' for b in blog) + '</ol>'
+                + f'<div class="gap"></div><p class="mute sm">also on <a href="{SUB}" target="_blank" rel="noopener">substack ↗</a></p>')
     tag = lambda it: f'<li><a data-note="shop/{it["id"]}"><span class="nm">{html.escape(it["name"])}</span><i></i><span class="pr">${it["price"]}</span></a></li>'
     giftshop = (f'<p class="h">gift shop</p><p>{inline(shop_meta.get("intro", ""))}</p><div class="gap"></div>'
                 + '<ul class="shelf">' + "".join(tag(it) for it in shop) + '</ul><div class="gap"></div>'
@@ -314,6 +345,7 @@ def views():
 <section id="v-projects" class="panel top">{proj}</section>
 <section id="v-lists" class="panel top">{feed}</section>
 <section id="v-shop" class="panel top">{giftshop}</section>
+<section id="v-blog" class="panel top">{blogview}</section>
 <div id="detail" class="panel"></div>'''
 
 def page():
@@ -322,10 +354,12 @@ def page():
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
           .replace("__CRYPTICS__", json.dumps([{**c, "answer": base64.b64encode(c["answer"].encode()).decode()} for c in cryptics], ensure_ascii=False))
+          .replace("__SUB__", json.dumps(SUB))
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "page": about.get("booking page", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
+    bcells = "".join(f'<a data-note="blog/{b["no"]}" data-no="{b["no"]}">' + (f'<img src="{html.escape(b["cover"])}" loading="lazy" alt="">' if b["cover"] else f'<span>{b["title"]}</span>') + '</a>' for b in blog)
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    tabs = [("about", "about"), ("projects", "projects"), ("lists", "lists")] + [("shop", "gift shop")] * bool(shop)
+    tabs = [("about", "about"), ("projects", "projects"), ("blog", "blog"), ("lists", "lists")] + [("shop", "gift shop")] * bool(shop)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{label}</a>' for v, label in tabs)
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
@@ -334,7 +368,7 @@ def page():
             f'<title>{name}</title><meta name="description" content="{desc}"><meta property="og:title" content="{name}">'
             f'<meta property="og:description" content="{desc}"><meta property="og:image" content="https://wabberjocky.co/photos/{ME}">'
             f'<style>{css}</style></head><body><div class="wrap">'
-            f'<div class="left"><div class="pics">{cells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
+            f'<div class="left"><div class="pics">{cells}</div><div class="bwall">{bcells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
             f'<div class="text"><div class="top">{mark}<nav>{nav}</nav></div>{views()}'
             f'<div class="foot"><span class="clock" title="new york">{datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%Y.%m.%d %H:%M")}</span></div></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
@@ -364,6 +398,9 @@ open(os.path.join(OUT, "caption", "index.html"), "w", encoding="utf-8").write(
 if os.path.isdir(os.path.join(ROOT, "pdfs")):
     shutil.copytree(os.path.join(ROOT, "pdfs"), os.path.join(OUT, "pdfs"), ignore=shutil.ignore_patterns(".*"))
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())
+os.makedirs(os.path.join(OUT, "blog"), exist_ok=True)  # each essay's text, fetched when it's opened
+for b in blog:
+    json.dump({"body": b["body"]}, open(os.path.join(OUT, "blog", b["no"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
 open(os.path.join(OUT, "CNAME"), "w").write("wabberjocky.co\n")
 open(os.path.join(OUT, ".nojekyll"), "w").write("")
 os.makedirs(os.path.join(OUT, "lists"), exist_ok=True)
