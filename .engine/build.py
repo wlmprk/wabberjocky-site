@@ -266,7 +266,7 @@ for it in shop:
 for b in blog:
     NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "words", "link")}}
 
-NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
+NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note, your name, and a selfie if you like.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
 NOTES["cryptic"] = {"sec": "about", "lead": "cryptic.", "cryptic": True}
 NOTES["game"] = {"sec": "about", "lead": "", "game": True}
