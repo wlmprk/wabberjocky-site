@@ -9,7 +9,7 @@ Things for sale. Each one starts with "## name [id]", then lines with a colon.
 Lines starting with # are notes to yourself and never show on the site.
 
 intro: a few things to take home.
-outro: digital goods, sent the moment you pay. all sales final. thank you for shopping small.
+outro: all sales final, thank you for shopping locally!
 
 ## senior thesis [thesis]
 price: 333
