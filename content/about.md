@@ -9,7 +9,7 @@ Links look like [words](https://address). In a row, " | " starts a new line.
 Lines starting with # are notes to yourself and never show on the site.
 
 greeting: hi traveler,
-intro: [wabberjocky](#photo/4H9A3813.jpg) is a photographer and applied anthropologist based in nyc.
+intro: [wabberjocky](#photo/will-dialective.jpg) is a photographer and applied anthropologist based in nyc.
 
 currently: events at [telos.haus](https://telos.haus), | writing at [will’s blog](#blog)
 background: [fashion](https://dialective.xyz), [tech](https://showrunner.nyc), [arts magazine](https://www.ratrockmagazine.com), [journalism](https://theexonian.net)
@@ -29,7 +29,9 @@ guestbook line: [solve a cryptic](#cryptic), leave a message in the [guestbook](
 signoff: godspeed,
 name: will 건 park
 # the photo that opens when someone clicks your name at the bottom. drag it into photos, then put its file name here.
-signature photo: will-dialective.jpg
+signature photo: 4H9A3813.jpg
+# photos that open from a link but stay off the wall, separated by commas.
+off the wall: will-dialective.jpg
 
 tagline: photographer and applied anthropologist based in nyc
 

@@ -218,13 +218,15 @@ for f in photo_files:
     if f not in dates:
         dates[f] = exif_date(os.path.join(ROOT, "photos", f))
 
-SIG = about.get("signature photo", "").strip()  # opens from the name at the bottom of the letter; not on the wall
+SIG = about.get("signature photo", "").strip()  # opens from the name at the bottom of the letter
 SIG = SIG if SIG in photo_files else ""
-PHOTOS = sorted((f for f in photo_files if f != SIG), key=lambda f: (f == ME, dates.get(f) or "9999"))
+OFFWALL = [f.strip() for f in about.get("off the wall", "").split(",") if f.strip() in photo_files]  # on the site, but not on the wall
+PHOTOS = sorted((f for f in photo_files if f not in OFFWALL), key=lambda f: (f == ME, dates.get(f) or "9999"))
+EXTRA = [f for f in OFFWALL + [SIG] if f and f not in PHOTOS]
 def short(d):
     return f"{d[2:4]}.{d[5:7]}.{d[8:10]}" if d else ""
 META = {}
-for f in PHOTOS + [SIG] * bool(SIG):
+for f in PHOTOS + EXTRA:
     c = caps.get(f, {})
     bits = [short(dates.get(f))] + ([html.escape(c["place"])] if c.get("place") else [])
     META[f] = {"date": " · ".join(b for b in bits if b), "cap": inline(c["cap"]) if c.get("cap") else "", "d": short(dates.get(f))}
@@ -387,7 +389,7 @@ def page():
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, "photos"))
-for f in PHOTOS + [SIG] * bool(SIG):
+for f in PHOTOS + EXTRA:
     src, dst = os.path.join(ROOT, "photos", f), os.path.join(OUT, "photos", f)
     if Image and os.path.getsize(src) > 900_000:  # shrink big uploads for the web
         try:
