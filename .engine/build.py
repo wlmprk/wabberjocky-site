@@ -273,6 +273,7 @@ NOTES["angle"] = {"sec": "about", "lead": "guess the angle.", "angle": True}
 
 # ---------- page ----------
 
+SHOW_LISTS = False  # the lists tab is put away for now; its notes stay in content/lists
 HIDDEN = set()  # rows that stay folded behind ··· until clicked, like madqh's corners
 
 def rows(pairs, cls="rows"):
@@ -362,7 +363,7 @@ def page():
         return ' class="whole"' if m and 0.9 < int(m.group(1)) / int(m.group(2)) < 1.3 else ""
     bcells = "".join(f'<a data-note="blog/{b["no"]}" data-no="{b["no"]}">' + (f'<img src="{html.escape(b["cover"])}"{fit(b["cover"])} loading="lazy" alt="">' if b["cover"] else f'<span>{b["title"]}</span>') + '</a>' for b in blog)
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
-    tabs = [("about", "about"), ("projects", "projects"), ("blog", "blog"), ("lists", "lists")] + [("shop", "gift shop")] * bool(shop)
+    tabs = [("about", "about"), ("projects", "projects"), ("blog", "blog")] + [("lists", "lists")] * SHOW_LISTS + [("shop", "gift shop")] * bool(shop)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{label}</a>' for v, label in tabs)
     mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
     name = html.escape(about.get("name", "wabberjocky"))
