@@ -48,7 +48,7 @@ function showNote(k){
   if(n.cryptic) h+='<div class="cx"></div>';
   if(n.circle) h+='<div class="circ"></div>';
   if(n.angle) h+='<div class="ang"></div>';
-  if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
+  if(n.guest) h+=`<div class="gb"><form><input name="website" class="hp" tabindex="-1" autocomplete="off"><input name="name" placeholder="name" maxlength="40"><textarea name="note" placeholder="note" maxlength="500"></textarea><div class="selfie"><label><input type="file" accept="image/*" capture="user" hidden><span class="pick">+ leave a selfie</span></label><span class="sp" hidden><img alt=""><a class="unpick">remove</a></span></div><button>sign</button><span class="gbmsg mute"></span></form><div class="list"><p class="mute">loading…</p></div></div>`;
   h+=`<div class="gap"></div><p><a href="#${n.sec=='about'?'':n.sec}">↼ ${n.sec=='about'?'home':n.sec=='shop'?'gift shop':n.sec}</a></p></div>`;
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
@@ -60,18 +60,32 @@ function showNote(k){
   if(n.circle) setTimeout(circleGame);
   if(n.angle) setTimeout(angleGame);  // after the booking code below has loaded
 }
-function entryHTML(e){const d=document.createElement('div');d.className='e';d.textContent=e.note;
+function entryHTML(e){const d=document.createElement('div');d.className='e';
+  if(e.img&&e.id){const im=document.createElement('img');im.className='gbimg';im.loading='lazy';im.alt='';im.src=GB+'/img/'+e.id;d.appendChild(im)}
+  if(e.note){const t=document.createElement('div');t.textContent=e.note;d.appendChild(t)}
   const w=document.createElement('div');w.className='who';w.textContent='— '+(e.name||'anonymous')+(e.at?' · '+(d=>String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))(new Date(e.at)):'');d.appendChild(w);return d}
 async function loadGuestbook(){const list=note.querySelector('.gb .list'),form=note.querySelector('.gb form'),msg=note.querySelector('.gbmsg');
   try{const r=await fetch(GB+'/entries');const es=await r.json();list.innerHTML='';
     if(!es.length)list.innerHTML='<p class="mute">no notes yet. be the first.</p>';es.forEach(e=>list.appendChild(entryHTML(e)))}
   catch(_){list.innerHTML='<p class="mute">the guestbook is resting. try again soon.</p>'}
-  form.addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(form));if(!d.note||d.note.trim().length<2){msg.textContent='write a note first';return}
+  let photo=null;const fi=form.querySelector('.selfie input'),sp=form.querySelector('.sp'),pick=form.querySelector('.pick');
+  fi.addEventListener('change',async()=>{const f=fi.files[0];if(!f)return;msg.textContent='getting your photo ready…';
+    try{photo=await shrink(f);sp.querySelector('img').src=photo;sp.hidden=false;pick.hidden=true;msg.textContent=''}catch(_){photo=null;msg.textContent="that photo didn't work. try another"}});
+  form.querySelector('.unpick').addEventListener('click',()=>{photo=null;fi.value='';sp.hidden=true;pick.hidden=false});
+  form.addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(form));delete d[''];if(photo)d.photo=photo;
+    if((!d.note||d.note.trim().length<2)&&!photo){msg.textContent='write a note or leave a selfie';return}
     msg.textContent='signing…';
     try{const r=await fetch(GB+'/sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const e=await r.json();
       if(!r.ok){msg.textContent=e.error||'something went wrong';return}
-      list.querySelector('p.mute')?.remove();const el=entryHTML(e);el.classList.add('fade');list.prepend(el);form.reset();msg.textContent='thank you'}
+      list.querySelector('p.mute')?.remove();const el=entryHTML(e);el.classList.add('fade');list.prepend(el);form.reset();photo=null;sp.hidden=true;pick.hidden=false;msg.textContent='thank you'}
     catch(_){msg.textContent='something went wrong'}})}
+// a selfie is shrunk on the phone before it's sent: longest side 720px, jpeg, turned the right way up
+async function shrink(file){
+  const bm=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const k=Math.min(1,720/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  let q=.82,url=c.toDataURL('image/jpeg',q);while(url.length>500000&&q>.4){q-=.12;url=c.toDataURL('image/jpeg',q)}
+  return url}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('photo/')) showPhoto(h.slice(6));

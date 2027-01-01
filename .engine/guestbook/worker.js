@@ -1,6 +1,7 @@
 // Guestbook for wabberjocky.co. Entries live in the GUESTBOOK KV namespace.
 // GET  /entries        -> newest 200 entries
-// POST /sign           -> {name, from, note, website}  (website is a honeypot; bots fill it)
+// POST /sign           -> {name, from, note, website, photo}  (website is a honeypot; photo is an optional selfie, a jpeg data url)
+// GET  /img/:id        -> that entry's selfie
 // DELETE /entries/:id  -> remove one entry; needs header x-admin = ADMIN_KEY secret
 // GET  /captions       -> photo captions written in the caption game {file: {place, cap, at}}
 // PUT  /captions       -> {file, place, cap}; needs x-admin
@@ -68,13 +69,22 @@ export default {
       let b; try { b = await req.json(); } catch { return json(req, { error: "bad request" }, 400); }
       if (b.website) return json(req, { ok: true });  // honeypot
       const note = clean(b.note, 500);
-      if (note.length < 2) return json(req, { error: "write a note" }, 400);
+      let photo = null;
+      if (b.photo) {
+        const m = String(b.photo).match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+        if (!m) return json(req, { error: "that photo didn't work. try another" }, 400);
+        photo = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+        if (photo.length > 400000) return json(req, { error: "that photo is too big" }, 400);
+        if (photo[0] !== 0xff || photo[1] !== 0xd8) return json(req, { error: "that photo didn't work. try another" }, 400);
+      }
+      if (note.length < 2 && !photo) return json(req, { error: "write a note" }, 400);
       const ip = req.headers.get("cf-connecting-ip") || "x";
       if (await env.GUESTBOOK.get("rate:" + ip)) return json(req, { error: "one note a minute, please" }, 429);
       await env.GUESTBOOK.put("rate:" + ip, "1", { expirationTtl: 60 });
       const t = Date.now();
       const id = String(9999999999999 - t).padStart(13, "0") + Math.random().toString(36).slice(2, 6);
-      const entry = { id, name: clean(b.name, 40) || "anonymous", from: clean(b.from, 40), note, at: new Date(t).toISOString() };
+      const entry = { id, name: clean(b.name, 40) || "anonymous", from: clean(b.from, 40), note, at: new Date(t).toISOString(), ...(photo ? { img: true } : {}) };
+      if (photo) await env.GUESTBOOK.put("img:" + id, photo);
       await env.GUESTBOOK.put("e:" + id, JSON.stringify(entry));
       return json(req, entry);
     }
@@ -147,10 +157,17 @@ export default {
       return new Response(file, { headers: { "content-type": item.type || "application/pdf", "content-disposition": `attachment; filename="${item.file || o.item + ".pdf"}"`, "cache-control": "no-store" } });
     }
 
+    const im = url.pathname.match(/^\/img\/([\w]+)$/);
+    if (req.method === "GET" && im) {
+      const bytes = await env.GUESTBOOK.get("img:" + im[1], "arrayBuffer");
+      if (!bytes) return new Response("not found", { status: 404, headers: cors(req) });
+      return new Response(bytes, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", ...cors(req) } });
+    }
     const m = url.pathname.match(/^\/entries\/([\w]+)$/);
     if (req.method === "DELETE" && m) {
       if (!env.ADMIN_KEY || req.headers.get("x-admin") !== env.ADMIN_KEY) return json(req, { error: "no" }, 403);
       await env.GUESTBOOK.delete("e:" + m[1]);
+      await env.GUESTBOOK.delete("img:" + m[1]);
       return json(req, { ok: true });
     }
     return json(req, { error: "not found" }, 404);
