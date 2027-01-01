@@ -14,7 +14,7 @@ outro: digital goods, sent the moment you pay. all sales final. thank you for sh
 ## senior thesis [thesis]
 price: 333
 kind: pdf
-blurb: my senior thesis in anthropology at columbia, start to finish.
+blurb: making a living: an ethnography of young creatives in new york city. my senior thesis in anthropology at columbia, 84 pages.
 buy: https://buy.stripe.com/14A28sfxQ6n2asK44T5os00
 
 ## resume [resume]
