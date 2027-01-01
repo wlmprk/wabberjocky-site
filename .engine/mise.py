@@ -207,7 +207,7 @@ def build(out_root):
         for n, t in weeks)
 
     views = f'''<section id="v-essays" class="panel">
-<p class="lead">{inline(settings.get("lead", "mise en place."))}</p>
+<p class="lead">{inline(settings.get("lead", "will’s blog."))}</p>
 {form}
 <p class="small">free, by email, sunday mornings. sent through substack.</p>
 <div class="gap"></div>
@@ -218,19 +218,19 @@ def build(out_root):
 
     empty = ""  # the left side stays blank until an essay is opened
 
-    lead_plain = re.sub(r"<[^>]+>", "", inline(settings.get("lead", "mise en place")))
+    lead_plain = re.sub(r"<[^>]+>", "", inline(settings.get("lead", "will’s blog")))
     css = open(os.path.join(ENGINE, "assets", "mise.css"), encoding="utf-8").read()
     js = (open(os.path.join(ENGINE, "assets", "mise.js"), encoding="utf-8").read()
           .replace("__SUB__", json.dumps(sub)).replace("__ESSAYS__", json.dumps(data, ensure_ascii=False)).replace("__ORDER__", json.dumps(order))
           .replace("__EMPTY__", json.dumps(empty)).replace("__FORM__", json.dumps(form)))
     nav = "".join(f'<a href="#{v}" data-v="{v}">{v}</a>' for v in ("essays",))
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>mise en place</title><meta name="description" content="{html.escape(lead_plain)}">'
-            f'<meta property="og:title" content="mise en place"><meta property="og:description" content="{html.escape(lead_plain)}">'
-            f'<link rel="alternate" type="application/rss+xml" title="mise en place" href="{html.escape(sub)}/feed">'
+            f'<title>will’s blog</title><meta name="description" content="{html.escape(lead_plain)}">'
+            f'<meta property="og:title" content="will’s blog"><meta property="og:description" content="{html.escape(lead_plain)}">'
+            f'<link rel="alternate" type="application/rss+xml" title="will’s blog" href="{html.escape(sub)}/feed">'
             f'<style>{css}</style></head><body data-v="essays"><div class="wrap">'
             f'<article class="reader" id="reader"></article>'
-            f'<div class="text"><div class="top"><a class="mark" href="#" aria-label="mise en place">'+"".join(f'<span{" class=d" if c == "·" else ""}>{c}</span>' for c in "mise·en·place")+f'</a><nav>{nav}</nav></div>'
+            f'<div class="text"><div class="top"><a class="mark" href="#" aria-label="will’s blog">'+"".join(f'<span{" class=d" if c == "·" else ""}>{c}</span>' for c in "will’s·blog")+f'</a><nav>{nav}</nav></div>'
             f'{views}<p class="foot"><a href="/">↼ wabberjocky.co</a> &nbsp; <span class="clock"></span></p></div></div><div class="wash"></div><script>{js}</script></body></html>')
 
     out = os.path.join(out_root, "mise")

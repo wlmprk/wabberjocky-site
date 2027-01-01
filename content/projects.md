@@ -10,9 +10,9 @@ and add "| president" at the end to mark it in blue.
 
 # current
 
-## mise en place [mise]
+## will’s blog [mise]
 summary: writing on the art and work of bringing people together
-lead: mise en place is where i write on the art and work of bringing people together.
+lead: will’s blog is where i write on the art and work of bringing people together.
 read: [the essays](/mise/), or by email [on substack](https://wabberjocky.substack.com)
 
 ## applied anthropology [aa]

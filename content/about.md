@@ -10,7 +10,7 @@ Lines starting with # are notes to yourself and never show on the site.
 greeting: hi traveler,
 intro: [wabberjocky](#photo/4H9A3813.jpg) is a photographer and applied anthropologist based in nyc.
 
-currently: events at [telos.haus](https://telos.haus), | writing at [mise en place](/mise/)
+currently: events at [telos.haus](https://telos.haus), | writing at [will’s blog](/mise/)
 background: [fashion](https://dialective.xyz), [tech](https://showrunner.nyc), [arts magazine](https://www.ratrockmagazine.com), [journalism](https://theexonian.net)
 dream: to create my own cultural institution and be a patron of the arts
 motivation: to help artists make art and money
