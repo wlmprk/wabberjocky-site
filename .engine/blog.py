@@ -117,6 +117,29 @@ def essays():
         e["no"] = f"{i:03d}"
     return found
 
+def embed(m):
+    """A substack iframe -> a spotify player or youtube video with a plain link under it, or nothing."""
+    tag = m.group(0)
+    src = html.unescape((re.search(r'\ssrc="([^"]+)"', tag) or [None, ""])[1])
+    try:
+        attrs = json.loads(html.unescape((re.search(r'data-attrs="([^"]*)"', tag) or [None, "{}"])[1]))
+    except ValueError:
+        attrs = {}
+    if "open.spotify.com/embed/" in src:
+        kind = src.split("/embed/")[1].split("/")[0]
+        url = attrs.get("url") or src.replace("/embed/", "/")
+        name = " · ".join(x for x in (attrs.get("title", ""), attrs.get("subtitle", "")) if x) or "listen on spotify"
+        tall = 152 if kind == "track" else 352
+        return (f'<div class="song"><iframe src="{html.escape(src.split("?")[0])}?theme=0" height="{tall}" loading="lazy" '
+                f'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
+                f'<a class="songlink" href="{html.escape(url)}" target="_blank" rel="noopener">♫ {html.escape(name)} ↗</a></div>')
+    if re.search(r"youtube(-nocookie)?\.com/embed/", src):
+        vid = src.split("/embed/")[1].split("?")[0]
+        return (f'<div class="song vid"><iframe src="https://www.youtube-nocookie.com/embed/{html.escape(vid)}?rel=0" loading="lazy" allowfullscreen '
+                f'allow="autoplay; encrypted-media; picture-in-picture"></iframe>'
+                f'<a class="songlink" href="https://www.youtube.com/watch?v={html.escape(vid)}" target="_blank" rel="noopener">▶ watch on youtube ↗</a></div>')
+    return ""
+
 def substack_posts():
     """Published posts from the substack's public feed (empty if it's private or offline)."""
     import urllib.request, email.utils, xml.etree.ElementTree as ET
@@ -144,7 +167,8 @@ def substack_posts():
     for it in root.iter("item"):
         title = html.unescape((it.findtext("title") or "").strip())
         body = it.findtext("content:encoded", namespaces=ns) or ""
-        body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", body)
+        body = re.sub(r"(?is)<iframe\b[^>]*>.*?</iframe>", embed, body)  # songs and videos stay; other embeds go
+        body = re.sub(r"(?is)<(script|style|form)\b.*?</\1>", "", body)
         body = re.sub(r'(?is)<div class="subscription-widget.*?</div>\s*</div>', "", body)
         body = re.sub(r"(?is)<(svg|button)\b.*?</\1>", "", body)
         try:
