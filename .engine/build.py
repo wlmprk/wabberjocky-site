@@ -357,7 +357,10 @@ def page():
           .replace("__SUB__", json.dumps(SUB))
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "page": about.get("booking page", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
-    bcells = "".join(f'<a data-note="blog/{b["no"]}" data-no="{b["no"]}">' + (f'<img src="{html.escape(b["cover"])}" loading="lazy" alt="">' if b["cover"] else f'<span>{b["title"]}</span>') + '</a>' for b in blog)
+    def fit(url):  # near-square covers (like the lebron gif) show whole instead of cropped, so their words stay readable
+        m = re.search(r"_(\d+)x(\d+)\.\w+$", url)
+        return ' class="whole"' if m and 0.9 < int(m.group(1)) / int(m.group(2)) < 1.3 else ""
+    bcells = "".join(f'<a data-note="blog/{b["no"]}" data-no="{b["no"]}">' + (f'<img src="{html.escape(b["cover"])}"{fit(b["cover"])} loading="lazy" alt="">' if b["cover"] else f'<span>{b["title"]}</span>') + '</a>' for b in blog)
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
     tabs = [("about", "about"), ("projects", "projects"), ("blog", "blog"), ("lists", "lists")] + [("shop", "gift shop")] * bool(shop)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{label}</a>' for v, label in tabs)

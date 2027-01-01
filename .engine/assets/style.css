@@ -202,10 +202,10 @@ a.buy{font-size:18px}.sm{font-size:13px;margin-top:6px}
 /* blog: a wall of essay covers on the left (madqh-style, no captions), a numbered index on the right */
 .bwall{display:none;height:100%;overflow-y:auto;grid-template-columns:repeat(3,1fr);gap:1px;align-content:start;scrollbar-width:none}
 body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
-.bwall a{display:block;aspect-ratio:3/2;overflow:hidden;background:#151515;text-decoration:none;transition:opacity .3s}
-.bwall img{width:100%;height:100%;object-fit:cover;display:block}
+.bwall a{display:block;aspect-ratio:3/2;overflow:hidden;background:var(--wall);text-decoration:none}
+.bwall img{width:100%;height:100%;object-fit:cover;display:block}.bwall img.whole{object-fit:contain}
 .bwall span{display:flex;height:100%;align-items:flex-end;padding:12px;color:var(--mute);font-size:13px}
-.bwall.hov a{opacity:.25}.bwall.hov a.hot{opacity:1}
+
 .bl{list-style:none}.bl a{display:grid;grid-template-columns:2.6em 1fr auto;gap:10px;padding:5px 0;text-decoration:none}
 .bl .bn,.bl .bd{color:var(--mute);font-variant-numeric:tabular-nums}.bl a:hover .bt,.bl a.hot .bt,.bl a.on .bt{color:var(--blue)}
 .subf{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;max-width:30em}
