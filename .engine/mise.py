@@ -146,6 +146,7 @@ def substack_posts():
         body = it.findtext("content:encoded", namespaces=ns) or ""
         body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", body)
         body = re.sub(r'(?is)<div class="subscription-widget.*?</div>\s*</div>', "", body)
+        body = re.sub(r"(?is)<(svg|button)\b.*?</\1>", "", body)
         try:
             d = email.utils.parsedate_to_datetime(it.findtext("pubDate")).date()
         except Exception:

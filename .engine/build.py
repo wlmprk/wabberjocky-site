@@ -122,7 +122,7 @@ blog = []
 for e in reversed(_mise.essays()):  # newest first
     p = e["props"]
     if "html" in e:  # from substack: drop its own buttons and widgets
-        body = re.sub(r'(?is)<div class="(?:subscription-widget-wrap|button-wrapper|image-link-expand|captioned-button-wrap)[^"]*".*?</div>', "", e["html"])
+        body = re.sub(r"(?is)<(svg|button)\b.*?</\1>", "", e["html"])  # substack's icons and buttons; their empty wrappers are hidden by css
         cover = e.get("cover", "")
     else:
         imgs = set()

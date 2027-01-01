@@ -80,3 +80,4 @@ body[data-v=essays] #v-essays,body[data-v=notes] #v-notes,body[data-v=syllabus] 
 .reader .body figcaption{color:var(--mute);font-size:13px;line-height:18px;margin-top:8px}
 .reader span.copy button,.reader span.copy a{display:inline}
 .me .reader span.copy{display:inline-block}
+.ss figure a,.ss picture,.ss .image2-inset{display:block;line-height:0}.ss figcaption{line-height:18px;margin-top:7px}
