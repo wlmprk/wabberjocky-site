@@ -119,6 +119,59 @@ def essays():
 
 FRAME = "display:block;width:100%;max-width:100%;border:0;border-radius:12px;"  # inline, so the player sits right even if a browser holds an old stylesheet
 
+def _attrs(tag):
+    m = re.search(r'data-attrs="([^"]*)"', tag)
+    try:
+        return json.loads(html.unescape(m.group(1))) if m else {}
+    except ValueError:
+        return {}
+
+def _elink(href, words):
+    return f'<p class="elink"><a href="{html.escape(href)}" target="_blank" rel="noopener">{words}</a></p>'
+
+def tidy(body, post_link):
+    """Substack's post html -> plain html that reads the same here: clean photos, and links for what can't play on this site."""
+    def pic(m):  # one photo: the real file, its true shape, and the width substack showed it at
+        fig = m.group(0)
+        img = re.search(r"<img\b[^>]*>", fig)
+        if not img:
+            return fig
+        a = _attrs(img.group(0))
+        src = html.unescape((re.search(r'\ssrc="([^"]+)"', img.group(0)) or [None, ""])[1])
+        w, h = a.get("width") or 0, a.get("height") or 0
+        cap = re.search(r"(?is)<figcaption[^>]*>(.*?)</figcaption>", fig)
+        shape = f"aspect-ratio:{w}/{h};" if w and h else ""
+        most = f"max-width:{min(int(a.get('resizeWidth') or w or 1456), 1456)}px;" if (a.get("resizeWidth") or w) else ""
+        return (f'<figure class="pic"><img src="{html.escape(src)}" alt="{html.escape(a.get("alt") or "")}" loading="lazy"'
+                + (f' width="{int(w)}" height="{int(h)}"' if w and h else "")
+                + f' style="display:block;width:100%;{most}height:auto;{shape}">'
+                + (f"<figcaption>{cap.group(1)}</figcaption>" if cap and cap.group(1).strip() else "") + "</figure>")
+    body = re.sub(r"(?is)<figure>(?:(?!</figure>).)*?<img\b.*?</figure>", pic, body)
+    body = re.sub(r'(?is)<div class="captioned-image-container">\s*(<figure class="pic">.*?</figure>)\s*</div>', r"\1", body)
+    # a button substack drew (like "donate here") -> a plain link
+    body = re.sub(r'(?is)<p class="button-wrapper"[^>]*>.*?</p>',
+                  lambda m: _elink(_attrs(m.group(0)).get("url", post_link), html.escape(_attrs(m.group(0)).get("text", "link")) + " ↗"), body)
+    # a file to download
+    def file(m):
+        t = m.group(0)
+        href = (re.search(r'file-embed-button[^"]*" href="([^"]+)"', t) or [None, post_link])[1]
+        name = re.sub(r"<[^>]+>", "", (re.search(r'(?is)file-embed-details-h1">(.*?)</div>', t) or [None, "file"])[1])
+        meta = re.sub(r"<[^>]+>", "", (re.search(r'(?is)file-embed-details-h2">(.*?)</div>', t) or [None, ""])[1])
+        return _elink(html.unescape(href), f'↓ {name}' + (f' <span class="mute">({meta})</span>' if meta else ""))
+    body = re.sub(r'(?is)<div class="file-embed-wrapper".*?file-embed-button narrow".*?</a>\s*</div>\s*</div>', file, body)
+    # video uploaded straight to substack: it only plays there
+    body = re.sub(r'(?is)<div class="native-video-embed"[^>]*>\s*</div>', _elink(post_link, "▶ watch the video on substack ↗"), body)
+    # instagram and tiktok posts -> links
+    body = re.sub(r'(?is)<div class="instagram-embed-wrap"[^>]*>\s*</div>',
+                  lambda m: _elink(f'https://www.instagram.com/p/{_attrs(m.group(0)).get("instagram_id", "")}/',
+                                   "◎ " + html.escape(_attrs(m.group(0)).get("title") or "a post on instagram") + " ↗"), body)
+    body = re.sub(r'(?is)<div[^>]*class="tiktok-wrap[^"]*"[^>]*>.*?</iframe>\s*</div>',
+                  lambda m: _elink(_attrs(m.group(0)).get("url", post_link),
+                                   "▶ " + html.escape(("tiktok by " + _attrs(m.group(0)).get("author", "")).strip()) + " ↗"), body)
+    body = re.sub(r"(?is)<image\b[^>]*>(</image>)?", "", body)
+    body = re.sub(r'(?i)<mark[^>]*>', "<mark>", body)  # highlights keep their place but lose substack's yellow
+    return body
+
 def embed(m):
     """A substack iframe -> a spotify player or youtube video with a plain link under it, or nothing."""
     tag = m.group(0)
@@ -169,6 +222,7 @@ def substack_posts():
     for it in root.iter("item"):
         title = html.unescape((it.findtext("title") or "").strip())
         body = it.findtext("content:encoded", namespaces=ns) or ""
+        body = tidy(body, it.findtext("link") or sub)
         body = re.sub(r"(?is)<iframe\b[^>]*>.*?</iframe>", embed, body)  # songs and videos stay; other embeds go
         body = re.sub(r"(?is)<(script|style|form)\b.*?</\1>", "", body)
         body = re.sub(r'(?is)<div class="subscription-widget.*?</div>\s*</div>', "", body)

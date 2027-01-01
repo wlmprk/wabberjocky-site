@@ -129,7 +129,7 @@ for e in reversed(_blog.essays()):  # newest first
         body = "".join(_blog.blocks(e["body"], imgs, absolute=True))
         first = re.search(r'<img src="([^"]+)"', body)
         cover = first.group(1) if first else ""
-    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    words = len(re.sub(r"<[^>]+>", " ", re.sub(r'(?is)<(p) class="(?:songline|elink)".*?</\1>|<figcaption.*?</figcaption>', " ", body)).split())
     blog.append({"words": words, "no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _blog.short(e["date"]),
                  "min": max(1, round(words / 230)), "cover": cover, "link": e.get("link", ""), "body": body})
 

@@ -220,7 +220,12 @@ body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
 .ess hr{border:0;border-top:1px solid color-mix(in srgb,var(--mute) 30%,transparent);margin:28px 0}
 .ess .song iframe{display:block;width:100%;border:0;border-radius:12px;background:#181818}.ess .song.vid iframe{aspect-ratio:16/9;height:auto;border-radius:0}
 .ess .song{margin:26px 0 30px;display:flex;flex-direction:column;align-items:flex-start;width:100%}.ess .song iframe{align-self:stretch;max-width:100%}.ess .songline{margin:7px 0 0}.ess .songlink{display:inline-block;color:var(--mute);font-size:13px;line-height:18px;text-decoration:none}.ess .songlink:hover{color:var(--blue)}
-.ess svg,.ess button,.ess .image-link-expand,.ess .pencraft,.ess .button-wrapper,.ess .subscription-widget-wrap{display:none}
+.ess svg,.ess button,.ess .image-link-expand,.ess .pencraft,.ess .subscription-widget-wrap{display:none}
+.ess figure.pic{margin:30px 0 34px}.ess .elink{margin:22px 0}.ess .elink a{color:var(--mute);text-decoration:none;font-size:14px}.ess .elink a:hover{color:var(--blue)}
+.ess .callout-block{background:#151515;padding:18px 20px 4px;margin:0 0 20px}.ess .pullquote blockquote{border:0;padding:0;color:var(--ink);font-size:19px;line-height:28px;margin:26px 0}
+.ess mark{background:color-mix(in srgb,var(--blue) 30%,transparent);color:inherit;padding:0 2px}
+.ess h2,.ess h3{font-size:18px;line-height:25px;font-weight:normal;margin:30px 0 12px;color:var(--ink)}
+.ess li{margin:0 0 6px}.ess li p{margin:0}
 .ess a{word-break:break-word}
 @media (max-width:760px){.bwall{grid-template-columns:repeat(2,1fr);height:auto}}
 .btitle{font-size:22px;line-height:29px;letter-spacing:-.01em}
