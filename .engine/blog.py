@@ -117,6 +117,8 @@ def essays():
         e["no"] = f"{i:03d}"
     return found
 
+FRAME = "display:block;width:100%;max-width:100%;border:0;border-radius:12px;"  # inline, so the player sits right even if a browser holds an old stylesheet
+
 def embed(m):
     """A substack iframe -> a spotify player or youtube video with a plain link under it, or nothing."""
     tag = m.group(0)
@@ -130,14 +132,14 @@ def embed(m):
         url = attrs.get("url") or src.replace("/embed/", "/")
         name = " · ".join(x for x in (attrs.get("title", ""), attrs.get("subtitle", "")) if x) or "listen on spotify"
         tall = 152 if kind == "track" else 352
-        return (f'<div class="song"><iframe src="{html.escape(src.split("?")[0])}?theme=0" height="{tall}" loading="lazy" '
+        return (f'<div class="song"><iframe src="{html.escape(src.split("?")[0])}?theme=0" height="{tall}" loading="lazy" style="{FRAME}height:{tall}px" '
                 f'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
-                f'<a class="songlink" href="{html.escape(url)}" target="_blank" rel="noopener">♫ {html.escape(name)} ↗</a></div>')
+                f'<p class="songline"><a class="songlink" href="{html.escape(url)}" target="_blank" rel="noopener">♫ {html.escape(name)} ↗</a></p></div>')
     if re.search(r"youtube(-nocookie)?\.com/embed/", src):
         vid = src.split("/embed/")[1].split("?")[0]
-        return (f'<div class="song vid"><iframe src="https://www.youtube-nocookie.com/embed/{html.escape(vid)}?rel=0" loading="lazy" allowfullscreen '
+        return (f'<div class="song vid"><iframe src="https://www.youtube-nocookie.com/embed/{html.escape(vid)}?rel=0" loading="lazy" allowfullscreen style="{FRAME}aspect-ratio:16/9;height:auto" '
                 f'allow="autoplay; encrypted-media; picture-in-picture"></iframe>'
-                f'<a class="songlink" href="https://www.youtube.com/watch?v={html.escape(vid)}" target="_blank" rel="noopener">▶ watch on youtube ↗</a></div>')
+                f'<p class="songline"><a class="songlink" href="https://www.youtube.com/watch?v={html.escape(vid)}" target="_blank" rel="noopener">▶ watch on youtube ↗</a></p></div>')
     return ""
 
 def substack_posts():
