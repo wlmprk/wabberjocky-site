@@ -6,7 +6,8 @@ const GB=__GUESTBOOK__, CAL=__CAL__, SUB=__SUB__;
 let lastThumb=null;
 function cap(f){const m=META[f]||{};return m.cap||''}
 function setActive(k){document.querySelectorAll('.text [data-note]').forEach(a=>a.classList.toggle('on',a.dataset.note==k))}
-function setView(v){document.body.dataset.v=v;document.querySelectorAll('.top nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));
+const TITLE=document.title;
+function setView(v){document.body.dataset.v=v;document.title=v=='blog'?'will’s blog':TITLE;document.querySelectorAll('.top nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));
   document.querySelector('.text').scrollTop=0}
 
 function showPhoto(f){
@@ -40,8 +41,8 @@ function showNote(k){
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
   if(n.item) h+=shopItem(n.item);
-  if(n.essay) h+=`<p class="lead" style="margin-bottom:6px">${n.essay.title}</p><p class="mute">${n.essay.no} · ${n.essay.date} · ${n.essay.min} min</p><div class="gap"></div><div class="ess"><p class="mute">opening…</p></div>
-    <div class="gap"></div><p class="mute sm">${n.essay.link?`<a href="${n.essay.link}" target="_blank" rel="noopener">read it on substack ↗</a> · `:''}get the next one by email:</p><form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email"><button>subscribe</button><span class="submsg mute"></span></form>`;
+  if(n.essay) h+=`<p class="lead" style="margin-bottom:6px">${n.essay.title}</p><p class="mute">${n.essay.no} · ${n.essay.date} · ${n.essay.words.toLocaleString('en-US')} words</p><div class="gap"></div><div class="ess"><p class="mute">opening…</p></div>
+    <div class="eend"><p class="mute">get the next one by email</p><form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email"><button>subscribe</button><span class="submsg mute"></span></form>${n.essay.link?`<p class="mute sm" style="margin-top:14px"><a href="${n.essay.link}" target="_blank" rel="noopener">read it on substack ↗</a></p>`:''}</div>`;
   if(n.thanks) h+='<div class="ty"></div>';
   if(n.book) h+='<div class="bk"></div>';
   if(n.cryptic) h+='<div class="cx"></div>';
@@ -52,6 +53,7 @@ function showNote(k){
   note.innerHTML=h; note.scrollTop=0; note.classList.add('open'); if(document.body.dataset.v!=n.sec) setView(n.sec); setActive(k);
   if(n.guest) loadGuestbook();
   if(n.thanks) setTimeout(orderStatus);
+  if(n.essay) document.title=n.essay.title.replace(/&amp;/g,'&').replace(/&#39;|&#x27;/g,"'").replace(/&quot;/g,'"')+' · will’s blog';
   if(n.essay) fetch('blog/'+n.essay.no+'.json').then(r=>r.json()).then(j=>{const el=note.querySelector('.ess');if(el)el.innerHTML=j.body}).catch(()=>{const el=note.querySelector('.ess');if(el)el.innerHTML=`<p class="b">this one didn't load. <a href="${n.essay.link||SUB}" target="_blank" rel="noopener">read it on substack ↗</a></p>`});
   if(n.book) setTimeout(startBooking);
   if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());

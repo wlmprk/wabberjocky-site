@@ -130,7 +130,7 @@ for e in reversed(_blog.essays()):  # newest first
         first = re.search(r'<img src="([^"]+)"', body)
         cover = first.group(1) if first else ""
     words = len(re.sub(r"<[^>]+>", " ", body).split())
-    blog.append({"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _blog.short(e["date"]),
+    blog.append({"words": words, "no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _blog.short(e["date"]),
                  "min": max(1, round(words / 230)), "cover": cover, "link": e.get("link", ""), "body": body})
 
 LISTDIR = C("lists")
@@ -262,7 +262,7 @@ for it in shop:
                                  "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else ""}}
 
 for b in blog:
-    NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "min", "link")}}
+    NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "words", "link")}}
 
 NOTES["guestbook"] = {"sec": "about", "lead": "guestbook. leave a note and your name.", "guest": True}
 NOTES["book"] = {"sec": "about", "lead": "book a call with me.", "book": True}
@@ -316,7 +316,13 @@ def views():
     proj = plist("current") + plist("past")
     sub_form = ('<form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email">'
                 '<button>subscribe</button><span class="submsg mute"></span></form>')
-    blogview = (f'<p>{_blog.inline(blog_settings.get("lead", "will’s blog."))}</p><div class="gap"></div>{sub_form}'
+    _rows = [(k, v) for k, v in _blog.fields(C("blog", "settings.md"))[0].items() if k not in ("title", "substack", "lead")]
+    if blog:
+        first = _blog.when(blog[-1]["date"])
+        auto = (first.strftime("%B %Y").lower() + " · " if first else "") + f'{len(blog)} essay{"s" if len(blog) != 1 else ""}'
+        _rows = [(k, v or auto) if k == "since" else (k, v) for k, v in _rows]
+    blog_rows = '<div class="rows">' + "".join(f'<span class="l">{k}</span><span>{_blog.inline(v)}</span>' for k, v in _rows if v) + '</div>'
+    blogview = (f'<p class="btitle">{html.escape(blog_settings.get("title", "will’s blog"))}</p><div class="gap"></div>{blog_rows}<div class="gap"></div><div class="gap"></div>{sub_form}'
                 '<p class="mute sm">free, by email, sunday mornings. sent through substack.</p><div class="gap"></div><div class="gap"></div>'
                 '<ol class="bl">' + "".join(f'<li><a data-note="blog/{b["no"]}"><span class="bn">{b["no"]}</span><span class="bt">{b["title"]}</span>'
                 f'<span class="bd">{b["date"]}</span></a></li>' for b in blog) + '</ol>'

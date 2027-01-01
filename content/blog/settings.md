@@ -1,5 +1,11 @@
-The sentence at the top of the blog tab on wabberjocky.co, and your substack address.
-Keep the `label: text` shape.
+The top of the blog tab on wabberjocky.co, and your substack address.
+Keep the `label: text` shape. Every line between title and substack shows as a row, like the letter on your about page.
+Leave "since" empty and it fills itself in (first essay's month · how many essays).
 
-lead: will’s blog is where [will 건 park](https://wabberjocky.co) writes on the art and work of bringing people together. a new essay every sunday.
+title: will’s blog
+about: writing on the art and work of bringing people together
+topics: art, community, faith, memory, basketball, growing up in new york
+for: friends, artists and anyone making something with other people
+when: a new essay every sunday
+since: 
 substack: https://wabberjocky.substack.com

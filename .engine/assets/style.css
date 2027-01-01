@@ -203,6 +203,7 @@ a.buy{font-size:18px}.sm{font-size:13px;margin-top:6px}
 .bwall{display:none;height:100%;overflow-y:auto;grid-template-columns:repeat(3,1fr);gap:1px;align-content:start;scrollbar-width:none}
 body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
 .bwall a{display:block;aspect-ratio:3/2;overflow:hidden;background:var(--wall);text-decoration:none}
+.bwall img{transition:opacity .35s ease}.bwall.hov a:not(.hot) img,.bwall.hov a:not(.hot) span{opacity:.3}  /* the others fade to black, no grey */
 .bwall img{width:100%;height:100%;object-fit:cover;display:block}.bwall img.whole{object-fit:contain}
 .bwall span{display:flex;height:100%;align-items:flex-end;padding:12px;color:var(--mute);font-size:13px}
 
@@ -213,10 +214,12 @@ body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
 .subf button{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px;cursor:pointer;padding:4px 0}
 .subf .submsg{flex-basis:100%;font-size:13px}
 .ess{max-width:34em;font-size:16px;line-height:25px}.ess p{margin:0 0 16px}.ess h1,.ess h2,.ess h3,.ess h4{font-size:18px;font-weight:normal;margin:28px 0 12px}
-.ess img{max-width:100%;height:auto;display:block}.ess figure{margin:26px 0}.ess .captioned-image-container{margin:0}
+.ess img{max-width:100%;height:auto!important;aspect-ratio:auto;display:block}.ess figure{margin:30px 0 34px}.ess .captioned-image-container{margin:0}
 .ess figure a,.ess picture,.ess .image2-inset{display:block;line-height:0}.ess figcaption{color:var(--mute);font-size:13px;line-height:18px;margin-top:7px}
 .ess blockquote{border-left:1px solid var(--mute);padding-left:16px;color:var(--mute);margin:0 0 16px}.ess ul,.ess ol{margin:0 0 16px 1.2em}
 .ess hr{border:0;border-top:1px solid color-mix(in srgb,var(--mute) 30%,transparent);margin:28px 0}
 .ess svg,.ess button,.ess .image-link-expand,.ess .pencraft,.ess .button-wrapper,.ess .subscription-widget-wrap{display:none}
 .ess a{word-break:break-word}.ess iframe{max-width:100%}
 @media (max-width:760px){.bwall{grid-template-columns:repeat(2,1fr);height:auto}}
+.btitle{font-size:22px;line-height:29px;letter-spacing:-.01em}
+.eend{margin-top:44px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--mute) 28%,transparent);max-width:34em}.eend .subf{margin-top:6px}
