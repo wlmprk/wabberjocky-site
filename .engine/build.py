@@ -321,8 +321,9 @@ def views():
         first = _blog.when(blog[-1]["date"])
         auto = (first.strftime("%B %Y").lower() + " · " if first else "") + f'{len(blog)} essay{"s" if len(blog) != 1 else ""}'
         _rows = [(k, v or auto) if k == "since" else (k, v) for k, v in _rows]
-    blog_rows = '<div class="rows">' + "".join(f'<span class="l">{k}</span><span>{_blog.inline(v)}</span>' for k, v in _rows if v) + '</div>'
-    blogview = (f'<p class="btitle">{html.escape(blog_settings.get("title", "will’s blog"))}</p><div class="gap"></div>{blog_rows}<div class="gap"></div><div class="gap"></div>{sub_form}'
+    blog_rows = ('<div class="gap"></div><div class="rows">' + "".join(f'<span class="l">{k}</span><span>{_blog.inline(v)}</span>' for k, v in _rows if v)
+                 + '</div>') if any(v for _, v in _rows) else ""
+    blogview = (f'<p class="btitle">{html.escape(blog_settings.get("title", "will’s blog"))}</p>{blog_rows}<div class="gap"></div><div class="gap"></div>{sub_form}'
                 '<p class="mute sm">free, by email, sunday mornings. sent through substack.</p><div class="gap"></div><div class="gap"></div>'
                 '<ol class="bl">' + "".join(f'<li><a data-note="blog/{b["no"]}"><span class="bn">{b["no"]}</span><span class="bt">{b["title"]}</span>'
                 f'<span class="bd">{b["date"]}</span></a></li>' for b in blog) + '</ol>'
