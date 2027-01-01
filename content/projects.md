@@ -27,9 +27,3 @@ more: coming soon
 summary: coming soon
 lead: liminal, a fashion film.
 more: coming soon
-
-## rat rock magazine [ratrock]
-summary: arts magazine. president for two years, on the staff for four
-lead: rat rock is an arts magazine. i was on the staff for four years and president for two.
-my article: coming soon
-issues: coming soon. the pdfs go here, with the ones i led as president marked in blue.
