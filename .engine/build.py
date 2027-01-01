@@ -362,7 +362,7 @@ def page():
           .replace("__PHOTOS__", json.dumps(PHOTOS)).replace("__META__", json.dumps(META, ensure_ascii=False))
           .replace("__NOTES__", json.dumps(NOTES, ensure_ascii=False))
           .replace("__CRYPTICS__", json.dumps([{**c, "answer": base64.b64encode(c["answer"].encode()).decode()} for c in cryptics], ensure_ascii=False))
-          .replace("__SUB__", json.dumps(SUB))
+          .replace("__SUB__", json.dumps(SUB)).replace("__BUILD__", json.dumps(datetime.datetime.now().strftime("%y%m%d%H%M")))
           .replace("__GUESTBOOK__", json.dumps(about.get("guestbook api", "")))
           .replace("__CAL__", json.dumps({"user": about.get("cal username", "").strip(), "page": about.get("booking page", "").strip(), "call": about.get("call", "30min"), "tour": about.get("tour", "telos-tour"), "email": "email@wabberjocky.co"})))
     def fit(url):  # near-square covers (like the lebron gif) show whole instead of cropped, so their words stay readable

@@ -2,7 +2,7 @@ const P=__PHOTOS__, META=__META__, NOTES=__NOTES__, CX=__CRYPTICS__;
 const left=document.querySelector('.left'), view=document.querySelector('.view'), vimg=view.querySelector('img'), vcap=view.querySelector('.vcap'),
       note=document.querySelector('.note'), detail=document.getElementById('detail');
 const thumbs={}; document.querySelectorAll('.pics img').forEach(im=>thumbs[im.dataset.photo]=im);
-const GB=__GUESTBOOK__, CAL=__CAL__, SUB=__SUB__;
+const BUILD=__BUILD__, GB=__GUESTBOOK__, CAL=__CAL__, SUB=__SUB__;
 let lastThumb=null;
 function cap(f){const m=META[f]||{};return m.cap||''}
 function setActive(k){document.querySelectorAll('.text [data-note]').forEach(a=>a.classList.toggle('on',a.dataset.note==k))}
@@ -54,7 +54,7 @@ function showNote(k){
   if(n.guest) loadGuestbook();
   if(n.thanks) setTimeout(orderStatus);
   if(n.essay) document.title=n.essay.title.replace(/&amp;/g,'&').replace(/&#39;|&#x27;/g,"'").replace(/&quot;/g,'"')+' · will’s blog';
-  if(n.essay) fetch('blog/'+n.essay.no+'.json').then(r=>r.json()).then(j=>{const el=note.querySelector('.ess');if(el)el.innerHTML=j.body}).catch(()=>{const el=note.querySelector('.ess');if(el)el.innerHTML=`<p class="b">this one didn't load. <a href="${n.essay.link||SUB}" target="_blank" rel="noopener">read it on substack ↗</a></p>`});
+  if(n.essay) fetch('blog/'+n.essay.no+'.json?v='+BUILD).then(r=>r.json()).then(j=>{const el=note.querySelector('.ess');if(el)el.innerHTML=j.body}).catch(()=>{const el=note.querySelector('.ess');if(el)el.innerHTML=`<p class="b">this one didn't load. <a href="${n.essay.link||SUB}" target="_blank" rel="noopener">read it on substack ↗</a></p>`});
   if(n.book) setTimeout(startBooking);
   if(n.cryptic&&!location.hash.startsWith('#cryptic/')) setTimeout(()=>cryptic());
   if(n.circle) setTimeout(circleGame);
