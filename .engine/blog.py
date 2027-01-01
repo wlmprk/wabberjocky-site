@@ -1,12 +1,12 @@
-"""Builds wabberjocky.co/mise (the mise en place essays) from content/mise/ into _site/mise/.
+"""Reads the blog: essays in content/blog/essays plus the substack feed.
 
-build.py calls build(); run it alone with `python3 .engine/mise.py` to preview.
+build.py uses essays() for the blog tab and calls build() to copy essay photos to _site/blog/images.
 """
 import datetime, html, json, os, re, shutil
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(ENGINE)
-SRC = os.path.join(ROOT, "content", "mise")
+SRC = os.path.join(ROOT, "content", "blog")
 SITE = "https://wabberjocky.co"
 
 try:
@@ -58,7 +58,7 @@ def blocks(body, images, absolute=False):
         if m:  # a photo; any lines right under it (no blank line) are its caption
             name = os.path.basename(m.group(1) or m.group(2))
             images.add(name)
-            src = (SITE + "/mise/images/" if absolute else "images/") + name
+            src = (SITE + "/blog/images/" if absolute else "images/") + name
             cap = " ".join(l.strip().strip("*_") for l in rest.splitlines() if l.strip())
             out.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(re.sub(r"<[^>]+>|[*_]", "", cap))}" loading="lazy">'
                        + (f"<figcaption>{inline(cap)}</figcaption>" if cap else "") + "</figure>")
@@ -132,10 +132,10 @@ def substack_posts():
                 open(snap, "wb").write(raw)
                 break
         except Exception as err:
-            print("mise: feed not available from", url, err)
+            print("blog: feed not available from", url, err)
             root = None
     if root is None and os.path.exists(snap):
-        print("mise: using the saved copy of the substack feed")
+        print("blog: using the saved copy of the substack feed")
         root = ET.parse(snap).getroot()
     if root is None:
         return []
@@ -157,107 +157,22 @@ def substack_posts():
                           "cover": (it.find("enclosure").get("url") if it.find("enclosure") is not None else "")})
     return posts
 
-def notes():
-    path = os.path.join(SRC, "notes.md")
-    if not os.path.exists(path):
-        return []
-    out = []
-    for chunk in re.split(r"^## ", open(path, encoding="utf-8").read(), flags=re.M)[1:]:
-        first, _, rest = chunk.partition("\n")
-        if rest.strip():
-            out.append((first.strip(), blocks(rest, set())))
-    return out
-
-# ---------- the page ----------
-
 def build(out_root):
-    settings, weeks = fields(os.path.join(SRC, "settings.md"))
-    es, ns = essays(), notes()
+    """Copies essay photos into _site/blog/images and leaves a forwarding page at the old /mise address."""
     images = set()
-    sub = settings.get("substack", "https://wabberjocky.substack.com").rstrip("/")
-
-    data = {}
-    for e in es:
-        p = e["props"]
-        if "html" in e:  # came from substack
-            words = len(re.sub(r"<[^>]+>", " ", e["html"]).split())
-            data[e["no"]] = {"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")),
-                             "date": short(e["date"]), "min": max(1, round(words / 230)), "body": [f'<div class="ss">{e["html"]}</div>'],
-                             "copy": "", "link": e["link"]}
-            continue
-        body = blocks(e["body"], images)
-        words = len(re.sub(r"<[^>]+>", " ", " ".join(body)).split())
-        data[e["no"]] = {
-            "no": e["no"], "title": inline(p["title"]), "summary": inline(p.get("summary", "")),
-            "date": short(e["date"]), "min": max(1, round(words / 230)), "body": body,
-            "copy": f'<h1>{inline(p["title"])}</h1>' + (f'<h3>{inline(p["summary"])}</h3>' if p.get("summary") else "")
-                    + "".join(blocks(e["body"], set(), absolute=True))
-                    + f'<p><em>also at <a href="{SITE}/mise/#{e["no"]}">wabberjocky.co/mise</a></em></p>',
-        }
-    order = [e["no"] for e in reversed(es)]  # newest first
-
-    today = datetime.date.today()
-    start = max(today, es[-1]["date"]) + datetime.timedelta(days=1) if es else today + datetime.timedelta(days=1)
-    nxt = start + datetime.timedelta(days=(6 - start.weekday()) % 7)  # the next sunday with nothing out yet
-    nxt_no = f"{len(es) + 1:03d}"
-
-    def rows(pairs):
-        return '<div class="rows">' + "".join(f'<span class="l">{k}</span><span>{v}</span>' for k, v in pairs if v) + "</div>"
-
-    form = (f'<form class="sub" action="{html.escape(sub)}/subscribe" method="get" target="_blank">'
-            f'<input type="email" name="email" placeholder="your email" required><button>subscribe</button></form>')
-
-    items = "".join(
-        f'<li><a href="#{n}"><span class="n">{n}</span><span class="t">{data[n]["title"]}<span class="dek">{data[n]["summary"]}</span></span>'
-        f'<span class="d">{data[n]["date"]}</span></a></li>' for n in order)
-    upcoming = f'<li class="soon"><span class="n">{nxt_no}</span><span class="t">coming sunday</span><span class="d">{short(nxt)}</span></li>'
-    essay_list = f'<p class="h">essays</p><ul class="list">{upcoming}{items}</ul>'
-
-    note_list = ("".join(f'<div class="nt"><span class="mute">{html.escape(d)}</span><div>{"".join(b)}</div></div>' for d, b in ns)
-                 or '<p class="mute">the first notes are coming soon.</p>')
-
-    week_rows = "".join(
-        f'<div class="week{" now" if n == len(es) + 1 else ""}"><span class="w">wk {n}</span><span>{inline(t)}</span></div>'
-        for n, t in weeks)
-
-    views = f'''<section id="v-essays" class="panel">
-<p class="lead">{inline(settings.get("lead", "will’s blog."))}</p>
-{form}
-<p class="small">free, by email, sunday mornings. sent through substack.</p>
-<div class="gap"></div>
-{rows([("term", inline(settings.get("term", ""))), ("next", f"{nxt_no}, sunday {nxt.strftime('%b').lower()} {nxt.day}")])}
-<div class="gap"></div>
-{essay_list}
-</section>'''
-
-    empty = ""  # the left side stays blank until an essay is opened
-
-    lead_plain = re.sub(r"<[^>]+>", "", inline(settings.get("lead", "will’s blog")))
-    css = open(os.path.join(ENGINE, "assets", "mise.css"), encoding="utf-8").read()
-    js = (open(os.path.join(ENGINE, "assets", "mise.js"), encoding="utf-8").read()
-          .replace("__SUB__", json.dumps(sub)).replace("__ESSAYS__", json.dumps(data, ensure_ascii=False)).replace("__ORDER__", json.dumps(order))
-          .replace("__EMPTY__", json.dumps(empty)).replace("__FORM__", json.dumps(form)))
-    nav = "".join(f'<a href="#{v}" data-v="{v}">{v}</a>' for v in ("essays",))
-    page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>will’s blog</title><meta name="description" content="{html.escape(lead_plain)}">'
-            f'<meta property="og:title" content="will’s blog"><meta property="og:description" content="{html.escape(lead_plain)}">'
-            f'<link rel="alternate" type="application/rss+xml" title="will’s blog" href="{html.escape(sub)}/feed">'
-            f'<style>{css}</style></head><body data-v="essays"><div class="wrap">'
-            f'<article class="reader" id="reader"></article>'
-            f'<div class="text"><div class="top"><a class="mark" href="#" aria-label="will’s blog">'+"".join(f'<span{" class=d" if c == "·" else ""}>{c}</span>' for c in "will’s·blog")+f'</a><nav>{nav}</nav></div>'
-            f'{views}<p class="foot"><a href="/">↼ wabberjocky.co</a> &nbsp; <span class="clock"></span></p></div></div><div class="wash"></div><script>{js}</script></body></html>')
-
-    out = os.path.join(out_root, "mise")
-    os.makedirs(os.path.join(out, "images"), exist_ok=True)
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
+    for e in essays():
+        if "html" not in e:
+            blocks(e["body"], images)
+    out = os.path.join(out_root, "blog", "images")
+    os.makedirs(out, exist_ok=True)
     for name in images:
         src = os.path.join(SRC, "images", name)
         if not os.path.exists(src):
             src = os.path.join(ROOT, "photos", name)
         if not os.path.exists(src):
-            print("mise: missing image", name)
+            print("blog: missing image", name)
             continue
-        dst = os.path.join(out, "images", name)
+        dst = os.path.join(out, name)
         if Image and os.path.getsize(src) > 900_000:
             try:
                 im = ImageOps.exif_transpose(Image.open(src))
@@ -267,7 +182,13 @@ def build(out_root):
             except Exception:
                 pass
         shutil.copy2(src, dst)
-    print(f"mise: {len(es)} published essay(s), {len(ns)} note(s)")
+    old = os.path.join(out_root, "mise")  # old links to wabberjocky.co/mise land on the blog tab
+    os.makedirs(old, exist_ok=True)
+    open(os.path.join(old, "index.html"), "w", encoding="utf-8").write(
+        '<!doctype html><meta charset="utf-8"><title>will’s blog</title><meta name="robots" content="noindex">'
+        '<script>var h=location.hash.slice(1);location.replace("/#blog"+(/^\\d{3}$/.test(h)?"/"+h:""))</script>'
+        '<a href="/#blog">will’s blog has moved</a>')
+    print(f"blog: {len(images)} photo(s)")
 
 if __name__ == "__main__":
     build(os.path.join(ENGINE, "_site"))

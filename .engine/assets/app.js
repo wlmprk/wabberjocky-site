@@ -131,10 +131,6 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.subf');if(!f)r
 
 addEventListener('hashchange',route); route();
 
-// links into /mise wash the page white before leaving, so the black site turns into the white one
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/mise"]');if(!a||e.metaKey||e.ctrlKey)return;
-  e.preventDefault();document.querySelector('.wash').classList.add('on');setTimeout(()=>location.href=a.getAttribute('href'),430)});
-addEventListener('pageshow',()=>document.querySelector('.wash')?.classList.remove('on'));
 
 document.addEventListener('click',e=>{const r=e.target.closest('.reveal-here');if(r){e.preventDefault();r.closest('.hide').classList.toggle('shown')}});
 

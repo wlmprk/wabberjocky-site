@@ -5,7 +5,7 @@ The newest clue that isn't a draft is the one people see first. The rest are in 
 A clue dated in the future stays hidden until that day, so you can write a week ahead and they come out one a day by themselves.
 
 - **clue**: the clue as people see it. The (6) at the end is added for you from the answer.
-- **answer**: the answer. Spaces or hyphens are fine (mise en place becomes (4,2,5)).
+- **answer**: the answer. Spaces or hyphens are fine (new york city becomes (3,4,4)).
 - **definition**: the words in the clue that mean the answer. Hint 1 underlines them.
 - **hint**: as many as you like, gentlest first. People unlock them one by one.
 - **explanation**: shown once it's solved or revealed.

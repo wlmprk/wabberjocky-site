@@ -92,7 +92,7 @@ if os.path.exists(C("cryptics.md")):
         if not d.get("clue") or not d.get("answer") or d.get("draft", "").lower() in ("yes", "true", "y", "1"):
             continue
         ans = d["answer"].strip()
-        enum = ",".join("-".join(str(len(re.sub(r"[^A-Za-z]", "", p))) for p in w.split("-")) for w in ans.split())  # mise en place -> 4,2,5
+        enum = ",".join("-".join(str(len(re.sub(r"[^A-Za-z]", "", p))) for p in w.split("-")) for w in ans.split())  # new york city -> 3,4,4
         cryptics.append({"date": when.strip(), "clue": re.sub(r"\s*\([\d,\- ]+\)\s*$", "", d["clue"]).strip(), "enum": enum,
                          "answer": re.sub(r"[^A-Za-z]", "", ans).upper(), "shape": re.sub(r"[A-Za-z]", "_", ans.upper()),
                          "definition": d.get("definition", ""), "hints": [v for k, v in f if k == "hint"], "explanation": d.get("explanation", "")})
@@ -112,25 +112,25 @@ if os.path.exists(C("giftshop.md")):
         price = f"{float(price):,.2f}".removesuffix(".00")
         shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip()})
 
-# ---------- the blog (essays from content/mise and the substack feed) ----------
+# ---------- the blog (essays from content/blog and the substack feed) ----------
 import sys
 sys.path.insert(0, ENGINE)
-import mise as _mise
-blog_settings = _mise.fields(C("mise", "settings.md"))[0]
+import blog as _blog
+blog_settings = _blog.fields(C("blog", "settings.md"))[0]
 SUB = blog_settings.get("substack", "https://wabberjocky.substack.com").rstrip("/")
 blog = []
-for e in reversed(_mise.essays()):  # newest first
+for e in reversed(_blog.essays()):  # newest first
     p = e["props"]
     if "html" in e:  # from substack: drop its own buttons and widgets
         body = re.sub(r"(?is)<(svg|button)\b.*?</\1>", "", e["html"])  # substack's icons and buttons; their empty wrappers are hidden by css
         cover = e.get("cover", "")
     else:
         imgs = set()
-        body = "".join(_mise.blocks(e["body"], imgs, absolute=True))
+        body = "".join(_blog.blocks(e["body"], imgs, absolute=True))
         first = re.search(r'<img src="([^"]+)"', body)
         cover = first.group(1) if first else ""
     words = len(re.sub(r"<[^>]+>", " ", body).split())
-    blog.append({"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _mise.short(e["date"]),
+    blog.append({"no": e["no"], "title": html.escape(p["title"]), "summary": html.escape(p.get("summary", "")), "date": _blog.short(e["date"]),
                  "min": max(1, round(words / 230)), "cover": cover, "link": e.get("link", ""), "body": body})
 
 LISTDIR = C("lists")
@@ -315,7 +315,7 @@ def views():
     proj = plist("current") + plist("past")
     sub_form = ('<form class="subf"><input type="email" name="email" placeholder="your email" required autocomplete="email">'
                 '<button>subscribe</button><span class="submsg mute"></span></form>')
-    blogview = (f'<p>{_mise.inline(blog_settings.get("lead", "will’s blog."))}</p><div class="gap"></div>{sub_form}'
+    blogview = (f'<p>{_blog.inline(blog_settings.get("lead", "will’s blog."))}</p><div class="gap"></div>{sub_form}'
                 '<p class="mute sm">free, by email, sunday mornings. sent through substack.</p><div class="gap"></div><div class="gap"></div>'
                 '<ol class="bl">' + "".join(f'<li><a data-note="blog/{b["no"]}"><span class="bn">{b["no"]}</span><span class="bt">{b["title"]}</span>'
                 f'<span class="bd">{b["date"]}</span></a></li>' for b in blog) + '</ol>'
@@ -370,7 +370,7 @@ def page():
             f'<style>{css}</style></head><body><div class="wrap">'
             f'<div class="left"><div class="pics">{cells}</div><div class="bwall">{bcells}</div><div class="view"><a class="vx" href="#">close ✕</a><img alt=""><div class="vcap"></div></div><div class="note"></div></div>'
             f'<div class="text"><div class="top">{mark}<nav>{nav}</nav></div>{views()}'
-            f'<div class="foot"><span class="clock" title="new york">{datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%Y.%m.%d %H:%M")}</span></div></div></div><div class="wash"></div><script>{js}</script></body></html>')
+            f'<div class="foot"><span class="clock" title="new york">{datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%Y.%m.%d %H:%M")}</span></div></div></div><script>{js}</script></body></html>')
 
 # ---------- write ----------
 
@@ -420,5 +420,4 @@ for name in list_images:  # photos used in lists: from lists/images, else the ph
     shutil.copy2(src, dst)
 print(f"built {len(PHOTOS)} photos, {len(projects)} projects, {len(lists)} lists")
 
-import mise  # wabberjocky.co/mise, the essays
-mise.build(OUT)
+_blog.build(OUT)  # essay photos, and the old /mise address forwards to the blog tab

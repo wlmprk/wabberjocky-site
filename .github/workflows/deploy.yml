@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "7 * * * *"  # every hour: new cryptics come out on their day, caption-game captions get saved, /mise stays current
+    - cron: "7 * * * *"  # every hour: new cryptics come out on their day, caption-game captions get saved, the blog stays current
 permissions:
   contents: write
   pages: write
