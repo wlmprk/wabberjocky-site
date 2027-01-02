@@ -29,7 +29,7 @@ a:hover,a.on{color:var(--blue)}
 .x{position:absolute;top:24px;right:28px;color:var(--mute);text-decoration:none;font-size:14px}
 .text{height:100vh;overflow-y:auto;padding:36px 52px;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:baseline;max-width:30em;margin-bottom:auto}
-.mark{color:var(--blue);cursor:default}
+.mark{color:var(--blue);text-decoration:none}
 .top nav a{margin-left:16px;text-decoration:none;color:var(--mute)}.top nav a.on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue)}
 .mark .b{display:none}.mark:hover .a{display:none}.mark:hover .b{display:inline}
 .panel{max-width:30em;margin:auto 0}

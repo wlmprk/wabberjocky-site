@@ -389,7 +389,7 @@ def page():
     cells = "".join(f'<img src="photos/{f}" data-photo="{f}" class="{"tall" if f == ME else ""}" loading="lazy" alt="">' for f in PHOTOS)
     tabs = [("about", "about"), ("projects", "projects"), ("blog", "blog")] + [("lists", "lists")] * SHOW_LISTS + [("shop", "gift shop")] * bool(shop)
     nav = "".join(f'<a href="#{"" if v == "about" else v}" data-v="{v}">{label}</a>' for v, label in tabs)
-    mark = '<span class="mark"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></span>'
+    mark = '<a class="mark" href="#"><span class="a">wabberjocky</span><span class="b">jabberwocky</span></a>'
     name = html.escape(about.get("name", "wabberjocky"))
     desc = html.escape(f'{about.get("name","")}, {about.get("tagline","")}')
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
