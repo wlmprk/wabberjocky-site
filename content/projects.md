@@ -27,3 +27,15 @@ more: coming soon
 summary: coming soon
 lead: liminal, a fashion film.
 more: coming soon
+
+## rat rock magazine [ratrock]
+summary: columbia's undergraduate arts magazine. on the board for four years, co-president for two
+lead: rat rock is the undergraduate arts magazine of columbia university. i was on the board from fall 2022 to spring 2026 and co-president for the last two years.
+issue: issue 1, fall 2022 | ratrock-issue1-fall2022.pdf
+issue: issue 2, spring 2023 | ratrock-issue2-spring2023.pdf
+issue: issue 1, fall 2023 | ratrock-issue1-fall2023.pdf
+issue: issue 2, spring 2024 | ratrock-issue2-spring2024.pdf
+issue: volume 7, issue 1, fall 2024 | ratrock-vol7-issue1-fall2024.pdf | president
+issue: volume 7, issue 2, spring 2025 | ratrock-vol7-issue2-spring2025.pdf | president
+issue: volume 8, issue 1, fall 2025 | ratrock-vol8-issue1-fall2025.pdf | president
+issue: volume 8, issue 2, spring 2026 | ratrock-vol8-issue2-spring2026.pdf | president
