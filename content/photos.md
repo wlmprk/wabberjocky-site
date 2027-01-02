@@ -52,8 +52,8 @@ caption:
 ---
 
 ![[DSC07739.jpg|400]]
-place: 
-caption: 
+place: malioboro yogyakarta, indonesia
+caption: malioboro is the big busy kinda touristy main street in jogja. i got this photo of a lady crouching down at a fridge getting a drink as i was passing by the various storefronts.
 
 ---
 
@@ -70,73 +70,73 @@ caption:
 ---
 
 ![[IMG_3393.jpg|400]]
-place: 
-caption: 
+place: central park
+caption: this is my friend kelly waering the bird whisperer
 
 ---
 
 ![[IMG_3394.jpg|400]]
-place: 
+place: washington square park
 caption: 
 
 ---
 
 ![[IMG_3395.jpg|400]]
-place: 
-caption: 
+place: washington square park
+caption: i think this was a famous muralist from la. i took a group photo of them
 
 ---
 
 ![[IMG_3396.jpg|400]]
-place: 
+place: washington square park
 caption: 
 
 ---
 
 ![[IMG_3397.jpg|400]]
-place: 
-caption: 
+place: washington square park
+caption: "why are you wet?"
 
 ---
 
 ![[DSC00085.jpg|400]]
-place: 
-caption: 
+place: right next to the berlin cathedral
+caption: this kind man sold me my beautiful berlin zippo lighter that treated me so good before i sadly lost it
 
 ---
 
 ![[DSC00364.jpg|400]]
-place: 
+place: underneath the berlin tv tower
 caption: 
 
 ---
 
 ![[DSC01776.jpg|400]]
-place: 
+place: paris
 caption: 
 
 ---
 
 ![[DSC01881.jpg|400]]
-place: 
+place: paris metro
 caption: 
 
 ---
 
 ![[DSC03196.jpg|400]]
-place: 
+place: ericdoa concert in paris
 caption: 
 
 ---
 
 ![[DSC03631.jpg|400]]
-place: 
+place: pont neuf, paris
 caption: 
 
 ---
 
 ![[DSC03880.jpg|400]]
-place: 
+place: outside the louvre, paris
 caption: 
 
 ---
@@ -154,14 +154,14 @@ caption:
 ---
 
 ![[DSC05439.jpg|400]]
-place: 
+place: berlin bus
 caption: 
 
 ---
 
 ![[DSC05746.jpg|400]]
-place: 
-caption: 
+place: sophienkirche, berlin
+caption: ash wednesday
 
 ---
 
@@ -202,13 +202,13 @@ caption:
 ---
 
 ![[DSC01969.jpg|400]]
-place: 
+place: barcelona
 caption: 
 
 ---
 
 ![[DSC02280.jpg|400]]
-place: 
+place: barcelona beach
 caption: 
 
 ---
