@@ -297,3 +297,18 @@ body.reading{overflow:hidden}
 .mg-bar{flex:1;height:1px;background:rgba(255,255,255,.12)}.mg-bar i{display:block;height:1px;background:var(--blue);transition:width .86s cubic-bezier(.645,.045,.355,1)}
 .mg-dl{text-decoration:none}.mg-dl:hover{color:#fff}
 @media (max-width:760px){.mg-top{padding:16px 16px 0}.mg-t{display:none}.mg-n{text-align:left}.mg-foot{padding:0 16px 18px}.mags{gap:20px 10px}.mag .mn{font-size:11px;line-height:14px}.mag .pres{font-size:10px;line-height:13px}}
+/* the issue i'm featured in */
+.mag.feat .cv{position:relative;outline:1.5px solid var(--blue);outline-offset:5px;animation:featglow 3.2s ease-in-out infinite}
+@keyframes featglow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 22px rgba(111,123,255,.25)}50%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 46px rgba(111,123,255,.6)}}
+.mag.feat .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;animation:featshine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes featshine{0%,55%{background-position:150% 0}85%,100%{background-position:-60% 0}}
+.ftag{position:absolute;left:0;right:0;bottom:0;background:var(--blue);color:#fff;font-size:11px;line-height:14px;padding:5px 7px;letter-spacing:.02em}
+.mag.feat .mn{color:var(--blue)}
+.fjump{display:inline-block;margin-top:6px;font-size:12px;line-height:16px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px}
+.fjump:hover{color:var(--blue)}
+.mg-top{position:relative}.mg-feat{position:absolute;right:110px;top:22px;color:var(--blue);text-decoration:none;font-size:13px}.mg-feat:hover{color:#fff}.mg-feat[hidden]{display:none}
+@media (max-width:760px){.mg-feat{right:90px;top:16px}.ftag{font-size:9px;line-height:11px;padding:3px 4px}.fjump{font-size:11px}}
+
+/* a film plays on its project page */
+.film{position:relative;display:block;width:100%;max-width:720px;aspect-ratio:2.24;background:#000;margin:0 0 28px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);text-decoration:none}.film img{position:absolute;left:0;top:50%;display:block;width:100%;height:auto;transform:translateY(-50%);transition:transform 1.2s cubic-bezier(.2,.7,.1,1),filter .6s;filter:brightness(.82)}.film:hover img{transform:translateY(-50%) scale(1.03);filter:brightness(.62)}.film .play{position:absolute;left:22px;bottom:18px;color:#fff;font-size:15px;letter-spacing:.02em;border-bottom:1.5px solid var(--blue);padding-bottom:3px}.film:hover .play{color:#fff}
+.note .inner:has(.film){max-width:none}.note .inner:has(.film)>:not(.film){max-width:34em}

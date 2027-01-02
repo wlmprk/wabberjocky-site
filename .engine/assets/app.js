@@ -35,9 +35,10 @@ function showNote(k){
   let h=`<a class="x" href="#">close ✕</a><div class="inner">${n.lead?`<p class="lead">${n.lead}</p>`:''}`;
   if(n.date) h+=`<p class="mute" style="margin:-16px 0 24px">${n.date}</p>`;
   if(n.video) h+='<div class="vid">▶ film plays here</div>';
+  if(n.yt) h+=`<a class="film" href="https://www.youtube.com/watch?v=${n.yt}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${n.yt}/maxresdefault.jpg" alt="" loading="lazy"><span class="play">▶&nbsp; watch the film</span></a>`; // the owner turned off playing on other sites, so the still opens youtube
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
   if(n.issues&&n.issues.length) h+=n.issues.some(i=>i.mag)
-    ? '<p class="h">issues</p><div class="mags">'+n.issues.map(i=>`<a class="mag" style="--r:${i.mag?i.mag.ratio:.68}" href="${i.mag?'#read/'+i.mag.stem:'#pdf/'+encodeURIComponent(i.pdf)}"><span class="cv">${i.mag?`<img src="pdfs/${i.mag.stem}/cover.jpg" loading="lazy" alt="">`:''}</span><span class="mn">${i.name}</span>${i.role?`<span class="pres">${i.role}</span>`:''}</a>`).join('')+'</div><div class="gap"></div>'
+    ? '<p class="h">issues</p><div class="mags">'+n.issues.map(i=>`<a class="mag${i.feature?' feat':''}" style="--r:${i.mag?i.mag.ratio:.68}" href="${i.mag?'#read/'+i.mag.stem:'#pdf/'+encodeURIComponent(i.pdf)}"><span class="cv">${i.mag?`<img src="pdfs/${i.mag.stem}/cover.jpg" loading="lazy" alt="">`:''}${i.feature?'<span class="ftag">★ featuring me</span>':''}</span><span class="mn">${i.name}</span>${i.role?`<span class="pres">${i.role}</span>`:''}${i.feature&&i.mag?`<span class="fjump" data-href="#read/${i.mag.stem}/p${i.feature}">read my feature →</span>`:''}</a>`).join('')+'</div><div class="gap"></div>'
     : '<p class="h">issues</p><ul class="plain issues">'+n.issues.map(i=>`<li>${i.pdf?`<a href="#pdf/${encodeURIComponent(i.pdf)}">${i.name}</a>`:i.name}${i.role?` <span class="pres">${i.role}</span>`:''}</li>`).join('')+'</ul><div class="gap"></div>';
   if(n.html) h+=n.html;
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
@@ -156,7 +157,8 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.subf');if(!f)r
 
 // magazines: a row of covers opens into a book you page through, two pages at a time (one on a phone)
 const MAGS={}; // "file.pdf" -> {stem, pages, ratio, name, role, back}
-for(const k in NOTES)(NOTES[k].issues||[]).forEach(i=>{if(i.mag)MAGS[i.pdf]={...i.mag,name:i.name,role:i.role,back:k}});
+for(const k in NOTES)(NOTES[k].issues||[]).forEach(i=>{if(i.mag)MAGS[i.pdf]={...i.mag,name:i.name,role:i.role,feature:i.feature,back:k}});
+document.addEventListener('click',e=>{const j=e.target.closest('.fjump');if(j){e.preventDefault();e.stopPropagation();location.hash=j.dataset.href}},true);
 const MG={el:null,stem:null,k:0,busy:false};
 const magBy=stem=>Object.values(MAGS).find(m=>m.stem==stem);
 const pimg=(m,n)=>n>=1&&n<=m.pages?`pdfs/${m.stem}/${String(n).padStart(3,'0')}.jpg`:'';
@@ -164,7 +166,7 @@ function magSingle(){return innerWidth<760||innerWidth/innerHeight<1}
 function magBuild(){
   if(MG.el)return MG.el;
   const el=document.createElement('div');el.className='mg';
-  el.innerHTML=`<div class="mg-top"><span class="mg-t"></span><span class="mg-n mute"></span><a class="mg-x">close ✕</a></div>
+  el.innerHTML=`<div class="mg-top"><span class="mg-t"></span><a class="mg-feat"></a><span class="mg-n mute"></span><a class="mg-x">close ✕</a></div>
   <div class="mg-stage"><div class="mg-book"><div class="mg-p mg-l"><img alt=""></div><div class="mg-p mg-r"><img alt=""></div>
   <div class="mg-leaf"><div class="mg-f"><img alt=""></div><div class="mg-b"><img alt=""></div></div></div>
   <a class="mg-a mg-prev" aria-label="previous">‹</a><a class="mg-a mg-next" aria-label="next">›</a></div>
@@ -214,10 +216,12 @@ function magGo(d){const el=MG.el;if(!el||MG.busy)return;const k=MG.k+d;if(k<0||k
   if(!single)book.style.transform=!l1?'translateX(calc(var(--pw) * -.5))':!r1?'translateX(calc(var(--pw) * .5))':'';
   void leaf.offsetWidth;leaf.classList.add('go');
   setTimeout(()=>{MG.k=k;leaf.className='mg-leaf';magShow();MG.busy=false},single?620:860)}
-function openMag(arg){const [stem,k]=arg.split('/'),m=magBy(stem);if(!m){location.hash='projects';return}
+function openMag(arg){let [stem,k]=arg.split('/');const m=magBy(stem);if(!m){location.hash='projects';return}
+  if(k&&k[0]=='p'){const n=+k.slice(1)||1;k=magSingle()?n-1:Math.floor(n/2);if(MG.stem==stem&&MG.el.classList.contains('open')){MG.k=k;magShow();return}}
   const el=magBuild(),fresh=MG.stem!=stem||!el.classList.contains('open');
   MG.stem=stem;MG.back=m.back;if(fresh){MG.k=Math.min(+k||0,999);el.querySelector('.mg-t').innerHTML='ratrock · '+m.name;
-    el.querySelector('.mg-dl').href='pdfs/'+stem+'.pdf';document.title='ratrock · '+m.name.replace(/&amp;/g,'&')}
+    el.querySelector('.mg-dl').href='pdfs/'+stem+'.pdf';
+    const fl=el.querySelector('.mg-feat');fl.hidden=!m.feature;if(m.feature){fl.textContent='★ my feature';fl.onclick=()=>{const k=magSingle()?m.feature-1:Math.floor(m.feature/2);if(k!=MG.k){MG.k=k;magShow()}}}document.title='ratrock · '+m.name.replace(/&amp;/g,'&')}
   magFit();MG.k=Math.min(MG.k,magLast());magShow();
   if(fresh){el.classList.remove('open');void el.offsetWidth;el.classList.add('open');document.body.classList.add('reading')}}
 function closeMag(){if(!MG.el||!MG.el.classList.contains('open'))return;MG.el.classList.remove('open');document.body.classList.remove('reading');MG.stem=null;document.title=TITLE}

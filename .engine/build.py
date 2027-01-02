@@ -74,11 +74,13 @@ for chunk in re.split(r"^(?=#{1,2} )", open(C("projects.md"), encoding="utf-8").
     d = dict(f)
     issues = []
     for k, v in f:
-        if k == "issue":  # issue: name | file.pdf | your role on it
+        if k == "issue":  # issue: name | file.pdf | your role on it | featured p48 (the page your feature starts on)
             bits = [b.strip() for b in v.split("|")]
-            issues.append({"name": bits[0], "pdf": bits[1] if len(bits) > 1 else "", "role": bits[2] if len(bits) > 2 else ""})
+            feat = re.search(r"(\d+)", bits[3]) if len(bits) > 3 and "feat" in bits[3].lower() else None
+            issues.append({"name": bits[0], "pdf": bits[1] if len(bits) > 1 else "", "role": bits[2] if len(bits) > 2 else "",
+                           "feature": int(feat.group(1)) if feat else 0})
     projects.append({"id": m.group(2), "name": m.group(1), "era": era, "summary": d.get("summary", ""), "lead": d.get("lead", ""),
-                     "issues": issues, "rows": [(k, v) for k, v in f if k not in ("summary", "lead", "issue")]})
+                     "issues": issues, "film": d.get("film", ""), "rows": [(k, v) for k, v in f if k not in ("summary", "lead", "issue", "film")]})
 
 def tags(t):
     return sorted(set(x.lower() for x in re.findall(r"(?<![\w&])#([a-z][\w-]*)", t, re.I)))
@@ -252,9 +254,10 @@ MAGS = magazine.render(os.path.join(ROOT, "pdfs"))  # issue pdfs -> page images 
 
 NOTES = {}
 for p in projects:
-    NOTES[p["id"]] = {"sec": "projects", "lead": inline(p["lead"] or p["name"] + "."),
+    yt = re.search(r"(?:youtu\.be/|[?&]v=|/embed/|/shorts/)([\w-]{11})", p["film"])  # film: a youtube link plays on the page
+    NOTES[p["id"]] = {"sec": "projects", "lead": inline(p["lead"] or p["name"] + "."), "yt": yt.group(1) if yt else "",
                       "rows": [[k, inline(v)] for k, v in p["rows"]],
-                      "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "role": html.escape(i["role"]), "mag": MAGS.get(i["pdf"])} for i in p["issues"]]}
+                      "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "role": html.escape(i["role"]), "feature": i["feature"], "mag": MAGS.get(i["pdf"])} for i in p["issues"]]}
 def list_note(l):
     if l["group"] == "log":
         if not l["items"]:

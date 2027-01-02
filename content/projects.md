@@ -6,6 +6,7 @@ Each project starts with "## " then a short id in brackets (used in links like #
 Every other "label: text" line becomes a row on its page.
 For a magazine issue or any PDF: drag the PDF into the pdfs folder, then add a line
   issue: issue name | file.pdf | your role
+Add "| featured p47" to an issue you are in (the pdf page your feature starts on) and its cover gets the special treatment.
 The role shows in blue under the cover. Each PDF opens as a magazine you page through.
 
 # current
@@ -24,9 +25,15 @@ lead: dialective runway.
 more: coming soon
 
 ## liminal, a fashion film [liminal]
-summary: coming soon
-lead: liminal, a fashion film.
-more: coming soon
+summary: a short fashion film. cinematography
+lead: liminal is a short fashion film about the emotional complexities and inner turmoil of two young women, shot over a single day in 2025. i was the cinematographer.
+film: https://www.youtube.com/watch?v=vN4zgf2_7Rc
+camera: will park
+director: sonata a. bueno
+producer: una urosev
+styling: my le phuong
+set photos: emilia webersinn
+starring: marilyn mao and alicia sofia domingos
 
 ## ratrock magazine [ratrock]
 summary: columbia's undergraduate arts magazine
@@ -38,4 +45,4 @@ issue: volume 6, issue 2, spring 2024 | ratrock-issue2-spring2024.pdf | director
 issue: volume 7, issue 1, fall 2024 | ratrock-vol7-issue1-fall2024.pdf | co-president
 issue: volume 7, issue 2, spring 2025 | ratrock-vol7-issue2-spring2025.pdf | co-president
 issue: volume 8, issue 1, fall 2025 | ratrock-vol8-issue1-fall2025.pdf | co-president
-issue: volume 8, issue 2, spring 2026 | ratrock-vol8-issue2-spring2026.pdf | co-president
+issue: volume 8, issue 2, spring 2026 | ratrock-vol8-issue2-spring2026.pdf | co-president | featured p47
