@@ -1,3 +1,4 @@
 .engine/_site/
 _site/
 .DS_Store
+.engine/_pages/

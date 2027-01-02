@@ -36,7 +36,9 @@ function showNote(k){
   if(n.date) h+=`<p class="mute" style="margin:-16px 0 24px">${n.date}</p>`;
   if(n.video) h+='<div class="vid">▶ film plays here</div>';
   if(n.body) h+=n.body.map(p=>`<p class="b">${p}</p>`).join('')+'<div class="gap"></div>';
-  if(n.issues&&n.issues.length) h+='<p class="h">issues</p><ul class="plain issues">'+n.issues.map(i=>`<li>${i.pdf?`<a href="#pdf/${encodeURIComponent(i.pdf)}">${i.name}</a>`:i.name}${i.pres?' <span class="pres">president</span>':''}</li>`).join('')+'</ul><div class="gap"></div>';
+  if(n.issues&&n.issues.length) h+=n.issues.some(i=>i.mag)
+    ? '<p class="h">issues</p><div class="mags">'+n.issues.map(i=>`<a class="mag" style="--r:${i.mag?i.mag.ratio:.68}" href="${i.mag?'#read/'+i.mag.stem:'#pdf/'+encodeURIComponent(i.pdf)}"><span class="cv">${i.mag?`<img src="pdfs/${i.mag.stem}/cover.jpg" loading="lazy" alt="">`:''}</span><span class="mn">${i.name}</span>${i.role?`<span class="pres">${i.role}</span>`:''}</a>`).join('')+'</div><div class="gap"></div>'
+    : '<p class="h">issues</p><ul class="plain issues">'+n.issues.map(i=>`<li>${i.pdf?`<a href="#pdf/${encodeURIComponent(i.pdf)}">${i.name}</a>`:i.name}${i.role?` <span class="pres">${i.role}</span>`:''}</li>`).join('')+'</ul><div class="gap"></div>';
   if(n.html) h+=n.html;
   if(n.rows) h+='<div class="rows">'+n.rows.map(r=>`<span class="l">${r[0]}</span><span>${r[1]}</span>`).join('')+'</div>';
   if(n.list) h+='<div class="gap"></div><p class="h">pieces</p><ul class="plain">'+Object.keys(NOTES).filter(x=>x[0]=='w').map(x=>`<li><span class="mute">${NOTES[x].date}</span>&nbsp;&nbsp;<a data-note="${x}">${NOTES[x].lead.replace(/\.$/,'')}</a></li>`).join('')+'</ul>';
@@ -88,7 +90,10 @@ async function shrink(file){
   return url}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  if(h.startsWith('photo/')) showPhoto(h.slice(6));
+  if(!h.startsWith('read/')) closeMag();
+  if(h.startsWith('read/')) openMag(h.slice(5));
+  else if(h.startsWith('pdf/')&&MAGS[h.slice(4)]) location.replace('#read/'+MAGS[h.slice(4)].stem);
+  else if(h.startsWith('photo/')) showPhoto(h.slice(6));
   else if(h.startsWith('pdf/')) showPdf(h.slice(4));
   else if(h.startsWith('cryptic/')) {showNote('cryptic');setTimeout(()=>cryptic(h.split('/')[1]))}
   else if(h==='game') location.replace('#'+nextGame());
@@ -109,6 +114,7 @@ view.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouch
 document.addEventListener('click',e=>{const r=e.target.closest('.reveal');if(r){e.preventDefault();r.parentElement.classList.add('shown')}});
 document.addEventListener('keydown',e=>{
   const h=location.hash.slice(1);
+  if(h.startsWith('read/')){if(e.key=='Escape')location.hash=MG.back||'projects';if(e.key=='ArrowRight')magGo(1);if(e.key=='ArrowLeft')magGo(-1);return}
   if(e.key=='Escape') location.hash=(NOTES[h]&&NOTES[h].sec!='about')?NOTES[h].sec:'';
   if(h.startsWith('photo/')){const i=P.indexOf(h.slice(6));
     if(e.key=='ArrowRight') location.hash='photo/'+P[(i+1)%P.length];
@@ -146,6 +152,75 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.subf');if(!f)r
   window.open(SUB+'/subscribe?email='+encodeURIComponent(email)+'&utm_source=wabberjocky.co','_blank','noopener');
   fetch(GB+'/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})}).catch(()=>{});
   msg.textContent='almost there: press subscribe on the substack tab that just opened.';f.reset()});
+
+
+// magazines: a row of covers opens into a book you page through, two pages at a time (one on a phone)
+const MAGS={}; // "file.pdf" -> {stem, pages, ratio, name, role, back}
+for(const k in NOTES)(NOTES[k].issues||[]).forEach(i=>{if(i.mag)MAGS[i.pdf]={...i.mag,name:i.name,role:i.role,back:k}});
+const MG={el:null,stem:null,k:0,busy:false};
+const magBy=stem=>Object.values(MAGS).find(m=>m.stem==stem);
+const pimg=(m,n)=>n>=1&&n<=m.pages?`pdfs/${m.stem}/${String(n).padStart(3,'0')}.jpg`:'';
+function magSingle(){return innerWidth<760||innerWidth/innerHeight<1}
+function magBuild(){
+  if(MG.el)return MG.el;
+  const el=document.createElement('div');el.className='mg';
+  el.innerHTML=`<div class="mg-top"><span class="mg-t"></span><span class="mg-n mute"></span><a class="mg-x">close ✕</a></div>
+  <div class="mg-stage"><div class="mg-book"><div class="mg-p mg-l"><img alt=""></div><div class="mg-p mg-r"><img alt=""></div>
+  <div class="mg-leaf"><div class="mg-f"><img alt=""></div><div class="mg-b"><img alt=""></div></div></div>
+  <a class="mg-a mg-prev" aria-label="previous">‹</a><a class="mg-a mg-next" aria-label="next">›</a></div>
+  <div class="mg-foot"><div class="mg-bar"><i></i></div><a class="mg-dl mute" target="_blank" rel="noopener">pdf ↓</a></div>`;
+  document.body.appendChild(el);MG.el=el;
+  el.querySelector('.mg-x').onclick=()=>{location.hash=MG.back||'projects'};
+  el.querySelector('.mg-prev').onclick=()=>magGo(-1);el.querySelector('.mg-next').onclick=()=>magGo(1);
+  const st=el.querySelector('.mg-stage');let x0=null,y0=0;
+  st.addEventListener('pointerdown',e=>{if(e.target.closest('.mg-a'))return;x0=e.clientX;y0=e.clientY});
+  st.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))magGo(dx<0?1:-1);
+    else if(Math.abs(dx)<8&&Math.abs(dy)<8){const b=el.querySelector('.mg-book').getBoundingClientRect();magGo(e.clientX>b.left+b.width/2?1:-1)}});
+  addEventListener('resize',()=>{if(MG.stem){magFit();magShow()}});
+  return el}
+function magFit(){const m=magBy(MG.stem),el=MG.el,single=magSingle();
+  const W=innerWidth-(single?24:160),H=innerHeight-(single?120:150);
+  let ph=H,pw=ph*m.ratio;const per=single?1:2;if(pw*per>W){pw=W/per;ph=pw/m.ratio}
+  el.style.setProperty('--pw',Math.floor(pw)+'px');el.style.setProperty('--ph',Math.floor(ph)+'px');el.classList.toggle('single',single)}
+function magPages(k){const m=magBy(MG.stem);return magSingle()?[0,k+1]:[2*k,2*k+1>m.pages?0:2*k+1]}
+function magLast(){const m=magBy(MG.stem);return magSingle()?m.pages-1:Math.floor(m.pages/2)}
+function magShow(){const m=magBy(MG.stem),el=MG.el,[l,r]=magPages(MG.k),single=magSingle();
+  const set=(sel,n)=>{const d=el.querySelector(sel),i=d.querySelector('img');d.classList.toggle('none',!n);if(n&&i.getAttribute('src')!=pimg(m,n))i.src=pimg(m,n)};
+  set('.mg-l',single?0:l);set('.mg-r',r);
+  el.querySelector('.mg-book').style.transform=single?'':(!l?'translateX(calc(var(--pw) * -.5))':!r?'translateX(calc(var(--pw) * .5))':'');
+  el.querySelector('.mg-n').textContent=single||!l||!r?`${l||r} / ${m.pages}`:`${l}–${r} / ${m.pages}`;
+  el.querySelector('.mg-bar i').style.width=(100*(r||l)/m.pages)+'%';
+  el.querySelector('.mg-prev').classList.toggle('off',MG.k==0);el.querySelector('.mg-next').classList.toggle('off',MG.k>=magLast());
+  for(let n=Math.max(1,(r||l)-3);n<=Math.min(m.pages,(r||l)+5);n++){const im=new Image();im.src=pimg(m,n)}
+  history.replaceState(null,'','#read/'+MG.stem+(MG.k?'/'+MG.k:''))}
+function magGo(d){const el=MG.el;if(!el||MG.busy)return;const k=MG.k+d;if(k<0||k>magLast())return;
+  const m=magBy(MG.stem),single=magSingle(),[l0,r0]=magPages(MG.k),[l1,r1]=magPages(k);
+  const leaf=el.querySelector('.mg-leaf'),f=leaf.querySelector('.mg-f img'),b=leaf.querySelector('.mg-b img');
+  MG.busy=true;
+  if(single){ // one page: the current page lifts away to the left; going back, the previous page swings in
+    if(d>0){f.src=pimg(m,r0);b.removeAttribute('src');el.querySelector('.mg-r img').src=pimg(m,r1);leaf.className='mg-leaf on fwd one'}
+    else{f.src=pimg(m,r1);b.removeAttribute('src');leaf.className='mg-leaf on back one'}
+  }else if(d>0){ // the right page turns over onto the left
+    f.src=pimg(m,r0);b.src=pimg(m,l1);leaf.querySelector('.mg-b').classList.toggle('none',!l1);
+    const R=el.querySelector('.mg-r');R.classList.toggle('none',!r1);if(r1)R.querySelector('img').src=pimg(m,r1);
+    leaf.className='mg-leaf on fwd';
+  }else{ // the left page turns back onto the right
+    f.src=pimg(m,l0);b.src=pimg(m,r1);
+    const L=el.querySelector('.mg-l');L.classList.toggle('none',!l1);if(l1)L.querySelector('img').src=pimg(m,l1);
+    leaf.className='mg-leaf on back';
+  }
+  const book=el.querySelector('.mg-book');
+  if(!single)book.style.transform=!l1?'translateX(calc(var(--pw) * -.5))':!r1?'translateX(calc(var(--pw) * .5))':'';
+  void leaf.offsetWidth;leaf.classList.add('go');
+  setTimeout(()=>{MG.k=k;leaf.className='mg-leaf';magShow();MG.busy=false},single?620:860)}
+function openMag(arg){const [stem,k]=arg.split('/'),m=magBy(stem);if(!m){location.hash='projects';return}
+  const el=magBuild(),fresh=MG.stem!=stem||!el.classList.contains('open');
+  MG.stem=stem;MG.back=m.back;if(fresh){MG.k=Math.min(+k||0,999);el.querySelector('.mg-t').innerHTML='ratrock · '+m.name;
+    el.querySelector('.mg-dl').href='pdfs/'+stem+'.pdf';document.title='ratrock · '+m.name.replace(/&amp;/g,'&')}
+  magFit();MG.k=Math.min(MG.k,magLast());magShow();
+  if(fresh){el.classList.remove('open');void el.offsetWidth;el.classList.add('open');document.body.classList.add('reading')}}
+function closeMag(){if(!MG.el||!MG.el.classList.contains('open'))return;MG.el.classList.remove('open');document.body.classList.remove('reading');MG.stem=null;document.title=TITLE}
 
 addEventListener('hashchange',route); route();
 

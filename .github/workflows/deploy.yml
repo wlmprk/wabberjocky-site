@@ -20,7 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow
+      - run: pip install pillow pymupdf
+      - name: keep magazine pages between builds
+        uses: actions/cache@v4
+        with:
+          path: .engine/_pages
+          key: mag-pages-${{ hashFiles('pdfs/**') }}
+          restore-keys: mag-pages-
       - name: save captions from the caption game into photos.md
         id: caps
         run: |

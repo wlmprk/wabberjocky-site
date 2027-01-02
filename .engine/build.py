@@ -74,9 +74,9 @@ for chunk in re.split(r"^(?=#{1,2} )", open(C("projects.md"), encoding="utf-8").
     d = dict(f)
     issues = []
     for k, v in f:
-        if k == "issue":  # issue: name | file.pdf | president
+        if k == "issue":  # issue: name | file.pdf | your role on it
             bits = [b.strip() for b in v.split("|")]
-            issues.append({"name": bits[0], "pdf": bits[1] if len(bits) > 1 else "", "pres": len(bits) > 2 and "pres" in bits[2].lower()})
+            issues.append({"name": bits[0], "pdf": bits[1] if len(bits) > 1 else "", "role": bits[2] if len(bits) > 2 else ""})
     projects.append({"id": m.group(2), "name": m.group(1), "era": era, "summary": d.get("summary", ""), "lead": d.get("lead", ""),
                      "issues": issues, "rows": [(k, v) for k, v in f if k not in ("summary", "lead", "issue")]})
 
@@ -247,11 +247,14 @@ for f in PHOTOS + EXTRA:
 
 # ---------- left-side pages ----------
 
+import magazine
+MAGS = magazine.render(os.path.join(ROOT, "pdfs"))  # issue pdfs -> page images for the reader
+
 NOTES = {}
 for p in projects:
     NOTES[p["id"]] = {"sec": "projects", "lead": inline(p["lead"] or p["name"] + "."),
                       "rows": [[k, inline(v)] for k, v in p["rows"]],
-                      "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "pres": i["pres"]} for i in p["issues"]]}
+                      "issues": [{"name": inline(i["name"]), "pdf": i["pdf"], "role": html.escape(i["role"]), "mag": MAGS.get(i["pdf"])} for i in p["issues"]]}
 def list_note(l):
     if l["group"] == "log":
         if not l["items"]:
@@ -425,6 +428,7 @@ open(os.path.join(OUT, "caption", "index.html"), "w", encoding="utf-8").write(
     .replace("__GB__", json.dumps(about.get("guestbook api", ""))))
 if os.path.isdir(os.path.join(ROOT, "pdfs")):
     shutil.copytree(os.path.join(ROOT, "pdfs"), os.path.join(OUT, "pdfs"), ignore=shutil.ignore_patterns(".*"))
+    magazine.render(os.path.join(ROOT, "pdfs"), os.path.join(OUT, "pdfs"))
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page())
 os.makedirs(os.path.join(OUT, "blog"), exist_ok=True)  # each essay's text, fetched when it's opened
 for b in blog:
