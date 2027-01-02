@@ -116,9 +116,15 @@ if os.path.exists(C("giftshop.md")):
             for para in re.split(r"\n\s*\n", text.strip()):
                 para = " ".join(para.split())
                 it_ = re.fullmatch(r"\*(.+)\*", para)
-                preview.append(f"<em>{inline(it_.group(1))}</em>" if it_ else inline(para))
+                if para.startswith("## "):
+                    preview.append(f'<p class="sh">{inline(para[3:])}</p>')
+                elif para == "*":
+                    preview.append('<p class="star">*</p>')
+                else:
+                    para = f"<em>{inline(it_.group(1))}</em>" if it_ else inline(para)
+                    preview.append("<p>" + re.sub(r"~~(.+?)~~", r'<span class="redact" tabindex="0">\1</span>', para) + "</p>")
         shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip(), "preview": preview,
-                     "preview_label": d.get("preview label", "read the opening")})
+                     "preview_label": d.get("preview label", "read the opening"), "preview_end": d.get("preview end", "")})
 
 # ---------- the blog (essays from content/blog and the substack feed) ----------
 import sys
@@ -270,7 +276,7 @@ for l in lists:
 for it in shop:
     NOTES["shop/" + it["id"]] = {"sec": "shop", "lead": "", "item": {"name": html.escape(it["name"]), "price": it["price"], "kind": html.escape(it["kind"]),
                                  "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else "",
-                                 "preview": it["preview"], "plabel": html.escape(it["preview_label"])}}
+                                 "preview": it["preview"], "plabel": html.escape(it["preview_label"]), "pend": inline(it["preview_end"])}}
 
 for b in blog:
     NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "words", "link")}}
