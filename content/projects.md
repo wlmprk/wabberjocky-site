@@ -31,10 +31,10 @@ more: coming soon
 ## ratrock magazine [ratrock]
 summary: columbia's undergraduate arts magazine. photo team, then director of photography, then co-president
 lead: ratrock is the undergraduate arts magazine of columbia university. i joined the photo team in fall 2022, was director of photography for the next three semesters, and co-president for my last two years.
-issue: issue 1, fall 2022 | ratrock-issue1-fall2022.pdf | photo team
-issue: issue 2, spring 2023 | ratrock-issue2-spring2023.pdf | director of photography
-issue: issue 1, fall 2023 | ratrock-issue1-fall2023.pdf | director of photography
-issue: issue 2, spring 2024 | ratrock-issue2-spring2024.pdf | director of photography
+issue: volume 5, issue 1, fall 2022 | ratrock-issue1-fall2022.pdf | photo team
+issue: volume 5, issue 2, spring 2023 | ratrock-issue2-spring2023.pdf | director of photography
+issue: volume 6, issue 1, fall 2023 | ratrock-issue1-fall2023.pdf | director of photography
+issue: volume 6, issue 2, spring 2024 | ratrock-issue2-spring2024.pdf | director of photography
 issue: volume 7, issue 1, fall 2024 | ratrock-vol7-issue1-fall2024.pdf | co-president
 issue: volume 7, issue 2, spring 2025 | ratrock-vol7-issue2-spring2025.pdf | co-president
 issue: volume 8, issue 1, fall 2025 | ratrock-vol8-issue1-fall2025.pdf | co-president

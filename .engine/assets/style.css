@@ -246,11 +246,9 @@ body[data-v=blog] .pics{display:none}body[data-v=blog] .bwall{display:grid}
 .gb .unpick{color:var(--mute);cursor:pointer;font-size:13px}
 .gb .gbimg{display:block;width:100%;max-width:220px;height:auto;margin:2px 0 8px}
 /* magazines: a row of covers, then a book you page through */
-.mags{--h:118px;display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity;align-items:flex-start}
-.mags::-webkit-scrollbar{display:none}
-.note .inner:has(.mags){max-width:none}.note .inner:has(.mags)>:not(.mags){max-width:34em}
-.mag{flex:0 0 auto;width:calc(var(--h) * var(--r));text-decoration:none;color:var(--ink);scroll-snap-align:start}
-.mag .cv{display:block;width:100%;height:var(--h);background:#1a1a1a;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s}
+.mags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;max-width:640px;padding:6px 0 10px;align-items:start}
+.mag{text-decoration:none;color:var(--ink)}
+.mag .cv{display:block;width:100%;aspect-ratio:var(--r);background:#1a1a1a;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s}
 .mag .cv img{display:block;width:100%;height:100%;object-fit:cover}
 .mag:hover .cv{transform:translateY(-4px);box-shadow:0 14px 28px rgba(0,0,0,.6)}
 .mag .mn{display:block;font-size:12px;line-height:16px;margin-top:9px;color:var(--ink)}
@@ -298,4 +296,4 @@ body.reading{overflow:hidden}
 .mg-foot{display:flex;align-items:center;gap:18px;padding:0 30px 24px;font-size:12px}
 .mg-bar{flex:1;height:1px;background:rgba(255,255,255,.12)}.mg-bar i{display:block;height:1px;background:var(--blue);transition:width .86s cubic-bezier(.645,.045,.355,1)}
 .mg-dl{text-decoration:none}.mg-dl:hover{color:#fff}
-@media (max-width:760px){.mg-top{padding:16px 16px 0}.mg-t{display:none}.mg-n{text-align:left}.mg-foot{padding:0 16px 18px}.mags{--h:150px;gap:14px}}
+@media (max-width:760px){.mg-top{padding:16px 16px 0}.mg-t{display:none}.mg-n{text-align:left}.mg-foot{padding:0 16px 18px}.mags{gap:20px 10px}.mag .mn{font-size:11px;line-height:14px}.mag .pres{font-size:10px;line-height:13px}}
