@@ -195,6 +195,20 @@ def embed(m):
                 f'<p class="songline"><a class="songlink" href="https://www.youtube.com/watch?v={html.escape(vid)}" target="_blank" rel="noopener">▶ watch on youtube ↗</a></p></div>')
     return ""
 
+def substack_fixes():
+    """content/blog/_fixes.md: `## title` then `- old >> new` lines -> {squashed title: [(old, new)]}."""
+    path, out, key = os.path.join(SRC, "_fixes.md"), {}, None
+    if not os.path.exists(path):
+        return out
+    for ln in open(path, encoding="utf-8"):
+        ln = ln.strip()
+        if ln.startswith("## "):
+            key = re.sub(r"\W+", "", ln[3:].lower())
+        elif key and ln.startswith("- ") and " >> " in ln:
+            old, new = ln[2:].split(" >> ", 1)
+            out.setdefault(key, []).append((old, new))
+    return out
+
 def substack_posts():
     """Published posts from the substack's public feed (empty if it's private or offline)."""
     import urllib.request, email.utils, xml.etree.ElementTree as ET
@@ -218,6 +232,7 @@ def substack_posts():
     if root is None:
         return []
     ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
+    fixes = substack_fixes()
     posts = []
     for it in root.iter("item"):
         title = html.unescape((it.findtext("title") or "").strip())
@@ -227,6 +242,12 @@ def substack_posts():
         body = re.sub(r"(?is)<(script|style|form)\b.*?</\1>", "", body)
         body = re.sub(r'(?is)<div class="subscription-widget.*?</div>\s*</div>', "", body)
         body = re.sub(r"(?is)<(svg|button)\b.*?</\1>", "", body)
+        body = re.sub(r"&#(8211|8212|8216|8217|8220|8221|8230);", lambda m: chr(int(m.group(1))), body)  # typographic marks as plain characters, so fixes can match them
+        for old, new in fixes.get(re.sub(r"\W+", "", title.lower()), []):
+            if body.count(old) == 1:
+                body = body.replace(old, new)
+            else:
+                print(f"blog: fix not applied to {title!r} ({body.count(old)} matches):", old)
         try:
             d = email.utils.parsedate_to_datetime(it.findtext("pubDate")).date()
         except Exception:
