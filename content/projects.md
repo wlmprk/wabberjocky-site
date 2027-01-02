@@ -2,7 +2,7 @@
 
 This is your resume. Projects sit under "# current" or "# past".
 Each project starts with "## " then a short id in brackets (used in links like #aa).
-"summary" shows in the list. "lead" is the first sentence on its page.
+"summary" shows in the list. "lead" is the first sentence on its page (add more lead lines for more paragraphs).
 Every other "label: text" line becomes a row on its page.
 For a magazine issue or any PDF: drag the PDF into the pdfs folder, then add a line
   issue: issue name | file.pdf | your role
@@ -26,14 +26,16 @@ more: coming soon
 
 ## liminal, a fashion film [liminal]
 summary: a short fashion film. cinematography
-lead: liminal is a short fashion film about the emotional complexities and inner turmoil of two young women, shot over a single day in 2025. i was the cinematographer.
+lead: liminal is a short fashion film about the emotional complexities and inner turmoil of two young women.
+lead: shot over two days in spring 2025 in berlin's tiergarten.
 film: https://www.youtube.com/watch?v=vN4zgf2_7Rc
-camera: will park
 director: sonata a. bueno
 producer: una urosev
+camera: will park
 styling: my le phuong
-set photos: emilia webersinn
+editing: my le phuong
 starring: marilyn mao and alicia sofia domingos
+set photos: emilia webersinn
 
 ## ratrock magazine [ratrock]
 summary: columbia's undergraduate arts magazine
