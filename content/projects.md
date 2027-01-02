@@ -29,7 +29,7 @@ lead: liminal, a fashion film.
 more: coming soon
 
 ## ratrock magazine [ratrock]
-summary: columbia's undergraduate arts magazine. photo team, then director of photography, then co-president
+summary: columbia's undergraduate arts magazine
 lead: [ratrock](https://www.ratrockmagazine.com) was my creative community on campus during my time at columbia. i joined the photo team my freshman fall in 2022, spent three semesters as director of photography, then served as co-president for my last two years.
 issue: volume 5, issue 1, fall 2022 | ratrock-issue1-fall2022.pdf | photo team
 issue: volume 5, issue 2, spring 2023 | ratrock-issue2-spring2023.pdf | director of photography
