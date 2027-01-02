@@ -122,7 +122,9 @@ function shopItem(it){
   <p class="lead" style="margin:34px 0 6px">${it.name}</p><p class="mute">${it.kind?it.kind+' · ':''}$${it.price}</p><div class="gap"></div>
   ${it.blurb?`<p class="b">${it.blurb}</p>`:''}<div class="gap"></div>
   ${it.buy?`<p><a class="buy" href="${it.buy}">buy it for $${it.price} →</a></p><p class="mute sm">secure checkout by stripe. the file is yours right after you pay.</p>`
-          :`<p><a class="buy" href="${mail}">ask to buy it →</a></p><p class="mute sm">checkout opens soon. for now, write and i'll send it over.</p>`}`;
+          :`<p><a class="buy" href="${mail}">ask to buy it →</a></p><p class="mute sm">checkout opens soon. for now, write and i'll send it over.</p>`}
+  ${it.preview&&it.preview.length?`<div class="gap"></div><p class="h">${it.plabel}</p><div class="sample">${it.preview.map(p=>p=="*"?`<p class="star">*</p>`:`<p>${p}</p>`).join('')}</div>
+  <p class="rest">the rest of the introduction and both chapters are in the full ${it.kind||'file'}.</p><p><a class="buy" href="${it.buy||mail}">keep reading for $${it.price} →</a></p>`:''}`;
 }
 const ORDER=new URLSearchParams(location.search).get('order');
 if(ORDER){NOTES.thanks={sec:'shop',lead:'thank you for shopping.',thanks:true};history.replaceState(null,'',location.pathname+'#thanks')}

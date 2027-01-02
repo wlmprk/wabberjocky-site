@@ -5,6 +5,7 @@ Things for sale. Each one starts with "## name [id]", then lines with a colon.
 - kind: what it is, e.g. pdf
 - blurb: one or two lines about it
 - buy: the stripe payment link. while it's empty, the button opens an email to you instead.
+- preview: a file in content/shop shown free on the item's page, e.g. thesis-preview.md
 - hidden: yes keeps it off the site
 Lines starting with # are notes to yourself and never show on the site.
 
@@ -16,6 +17,7 @@ price: 333
 kind: pdf
 blurb: making a living: an ethnography of young creatives in new york city. my senior thesis in anthropology at columbia, 84 pages.
 buy: https://buy.stripe.com/14A28sfxQ6n2asK44T5os00
+preview: thesis-preview.md
 
 ## resume [resume]
 price: 222

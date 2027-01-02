@@ -110,7 +110,15 @@ if os.path.exists(C("giftshop.md")):
             continue
         price = re.sub(r"[^\d.]", "", d.get("price", "")) or "0"
         price = f"{float(price):,.2f}".removesuffix(".00")
-        shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip()})
+        preview = []  # preview: a file in content/shop, shown free on the item's page (paragraphs split by blank lines)
+        if d.get("preview") and os.path.exists(C("shop", d["preview"])):
+            text = "\n".join(l for l in open(C("shop", d["preview"]), encoding="utf-8").read().splitlines() if not l.startswith("# "))
+            for para in re.split(r"\n\s*\n", text.strip()):
+                para = " ".join(para.split())
+                it_ = re.fullmatch(r"\*(.+)\*", para)
+                preview.append(f"<em>{inline(it_.group(1))}</em>" if it_ else inline(para))
+        shop.append({"id": m.group(2), "name": m.group(1), "price": price, "kind": d.get("kind", ""), "blurb": d.get("blurb", ""), "buy": d.get("buy", "").strip(), "preview": preview,
+                     "preview_label": d.get("preview label", "read the opening")})
 
 # ---------- the blog (essays from content/blog and the substack feed) ----------
 import sys
@@ -261,7 +269,8 @@ for l in lists:
 
 for it in shop:
     NOTES["shop/" + it["id"]] = {"sec": "shop", "lead": "", "item": {"name": html.escape(it["name"]), "price": it["price"], "kind": html.escape(it["kind"]),
-                                 "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else ""}}
+                                 "blurb": inline(it["blurb"]), "buy": it["buy"] if it["buy"].startswith("https://") else "",
+                                 "preview": it["preview"], "plabel": html.escape(it["preview_label"])}}
 
 for b in blog:
     NOTES["blog/" + b["no"]] = {"sec": "blog", "lead": "", "essay": {k: b[k] for k in ("no", "title", "summary", "date", "words", "link")}}
